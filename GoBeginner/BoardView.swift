@@ -15,7 +15,7 @@ struct BoardView: View {
             let step = grid / CGFloat(board.size - 1)
 
             ZStack {
-                Color(red: 125 / 255, green: 59 / 255, blue: 41 / 255)
+                Color(.sRGB, red: 125 / 255, green: 59 / 255, blue: 41 / 255, opacity: 1)
                 Canvas { context, _ in
                     var lines = Path()
                     for i in 0..<board.size {
