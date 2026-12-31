@@ -102,53 +102,108 @@ struct RulesTests {
 
         // AI returns a legal move on empty boards.
         do {
-            let bot = AmyBotBeginner()
-            let g9 = GoGame(size: 9)
-            let g19 = GoGame(size: 19)
-            switch bot.chooseMove(in: g9) {
-            case .play(let p):
-                check("9x9 AI opening legal", g9.isLegal(p))
-            case .pass, .resign:
-                check("9x9 AI opening legal", false)
-            }
-            switch bot.chooseMove(in: g19) {
-            case .play(let p):
-                check("19x19 AI opening legal", g19.isLegal(p))
-            case .pass, .resign:
-                check("19x19 AI opening legal", false)
+            let bots: [GoOpponent] = [
+                AmyBotBeginner(),
+                HeuristicOpponent(level: .easy),
+                HeuristicOpponent(level: .medium),
+                HeuristicOpponent(level: .strong)
+            ]
+            for bot in bots {
+                let g9 = GoGame(size: 9)
+                let g19 = GoGame(size: 19)
+                switch bot.chooseMove(in: g9) {
+                case .play(let p):
+                    check("9x9 \(bot.displayName) opening legal", g9.isLegal(p))
+                case .pass, .resign:
+                    check("9x9 \(bot.displayName) opening legal", false)
+                }
+                switch bot.chooseMove(in: g19) {
+                case .play(let p):
+                    check("19x19 \(bot.displayName) opening legal", g19.isLegal(p))
+                case .pass, .resign:
+                    check("19x19 \(bot.displayName) opening legal", false)
+                }
             }
         }
 
         // AI can finish a short random 9x9 playout without illegal moves.
         do {
-            let bot = AmyBotBeginner()
-            let game = GoGame(size: 9)
-            var illegal = false
-            for _ in 0..<80 {
-                if game.isOver { break }
-                if game.toPlay == .black {
-                    let legal = game.legalPoints()
-                    if legal.isEmpty || Double.random(in: 0..<1) < 0.08 {
-                        game.pass()
-                    } else if case .failure = game.play(legal.randomElement()!) {
-                        illegal = true
-                        break
-                    }
-                } else {
-                    switch bot.chooseMove(in: game) {
-                    case .play(let p):
-                        if case .failure = game.play(p) {
+            let bots: [GoOpponent] = [
+                AmyBotBeginner(),
+                HeuristicOpponent(level: .easy),
+                HeuristicOpponent(level: .medium),
+                HeuristicOpponent(level: .strong)
+            ]
+            for bot in bots {
+                let game = GoGame(size: 9)
+                var illegal = false
+                for _ in 0..<80 {
+                    if game.isOver { break }
+                    if game.toPlay == .black {
+                        let legal = game.legalPoints()
+                        if legal.isEmpty || Double.random(in: 0..<1) < 0.08 {
+                            game.pass()
+                        } else if case .failure = game.play(legal.randomElement()!) {
                             illegal = true
+                            break
                         }
-                    case .pass:
-                        game.pass()
-                    case .resign:
-                        game.resign()
+                    } else {
+                        switch bot.chooseMove(in: game) {
+                        case .play(let p):
+                            if case .failure = game.play(p) {
+                                illegal = true
+                            }
+                        case .pass:
+                            game.pass()
+                        case .resign:
+                            game.resign()
+                        }
                     }
+                    if illegal { break }
                 }
-                if illegal { break }
+                check("\(bot.displayName) playout stays legal", !illegal)
             }
-            check("AI playout stays legal", !illegal)
+        }
+
+        // Medium and Strong take a hanging stone.
+        do {
+            let bots: [GoOpponent] = [
+                HeuristicOpponent(level: .medium),
+                HeuristicOpponent(level: .strong)
+            ]
+            for bot in bots {
+                let game = GoGame(size: 9)
+                _ = game.play(Point(x: 0, y: 0)) // B
+                _ = game.play(Point(x: 1, y: 0)) // W
+                _ = game.play(Point(x: 4, y: 4)) // B
+                // White to play. Black at (0,0) has one liberty, at (0,1).
+                check("\(bot.displayName) capture fixture", game.toPlay == .white && game.board.stone(at: Point(x: 0, y: 0)) == .black)
+                switch bot.chooseMove(in: game) {
+                case .play(let point):
+                    check("\(bot.displayName) takes hanging stone", point == Point(x: 0, y: 1))
+                case .pass, .resign:
+                    check("\(bot.displayName) takes hanging stone", false)
+                }
+            }
+        }
+
+        // Strong answers a 19x19 position quickly enough to play on the phone.
+        do {
+            let game = GoGame(size: 19)
+            _ = game.play(Point(x: 3, y: 3))
+            _ = game.play(Point(x: 15, y: 15))
+            _ = game.play(Point(x: 15, y: 3))
+            let bot = HeuristicOpponent(level: .strong)
+            let started = Date()
+            let move = bot.chooseMove(in: game)
+            let elapsed = Date().timeIntervalSince(started)
+            switch move {
+            case .play(let point):
+                check("strong 19x19 reply legal", game.isLegal(point))
+            case .pass, .resign:
+                check("strong 19x19 reply legal", false)
+            }
+            check("strong 19x19 reply under 2s (\(String(format: "%.2f", elapsed))s)", elapsed < 2)
         }
 
         if failures > 0 {

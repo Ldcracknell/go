@@ -1,38 +1,50 @@
 import Foundation
 
-/// A local Go opponent. Add more levels later by conforming another type
-/// and listing it in `OpponentLevel`.
+/// A local Go opponent. New levels are added by listing them in `OpponentLevel`.
 protocol GoOpponent {
     var id: String { get }
     var displayName: String { get }
-    var rankLabel: String { get }
 
     func chooseMove(in game: GoGame) -> Move
 }
 
 enum OpponentLevel: String, CaseIterable, Identifiable {
-    case amyBotBeginner
+    case beginner
+    case easy
+    case medium
+    case strong
 
     var id: String { rawValue }
 
     var displayName: String {
         switch self {
-        case .amyBotBeginner:
-            return "Beginner"
-        }
-    }
-
-    var rankLabel: String {
-        switch self {
-        case .amyBotBeginner:
-            return "25k"
+        case .beginner: return "Beginner"
+        case .easy: return "Easy"
+        case .medium: return "Medium"
+        case .strong: return "Strong"
         }
     }
 
     func makeOpponent() -> GoOpponent {
         switch self {
-        case .amyBotBeginner:
+        case .beginner:
             return AmyBotBeginner()
+        case .easy:
+            return HeuristicOpponent(level: .easy)
+        case .medium:
+            return HeuristicOpponent(level: .medium)
+        case .strong:
+            return HeuristicOpponent(level: .strong)
         }
     }
+}
+
+enum PlayMode: Equatable {
+    case ai(OpponentLevel)
+    case twoPlayers
+}
+
+struct GameSetup: Equatable {
+    var size: Int
+    var mode: PlayMode
 }

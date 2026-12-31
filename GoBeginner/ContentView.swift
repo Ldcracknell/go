@@ -1,36 +1,59 @@
 import SwiftUI
 
 struct ContentView: View {
-    @State private var sizeChoice: Int?
+    @State private var setup: GameSetup?
 
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            if let sizeChoice {
-                GameView(size: sizeChoice) {
-                    self.sizeChoice = nil
+            if let setup {
+                GameView(setup: setup) {
+                    self.setup = nil
                 }
             } else {
-                SizeChoiceView { size in
-                    sizeChoice = size
+                SetupView { chosen in
+                    setup = chosen
                 }
             }
         }
     }
 }
 
-struct SizeChoiceView: View {
-    let onChoose: (Int) -> Void
+struct SetupView: View {
+    let onStart: (GameSetup) -> Void
+
+    @State private var twoPlayers = false
+    @State private var level: OpponentLevel = .beginner
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Go")
                 .font(.title)
-            Text("Play against Beginner.")
-            Text("Choose a board size.")
-            Button("9x9") { onChoose(9) }
+
+            Text("Mode")
+            Button(twoPlayers ? "Against AI" : "Against AI  selected") {
+                twoPlayers = false
+            }
+            .accessibilityIdentifier("mode-ai")
+            Button(twoPlayers ? "Two players  selected" : "Two players") {
+                twoPlayers = true
+            }
+            .accessibilityIdentifier("mode-two")
+
+            if !twoPlayers {
+                Text("Difficulty")
+                ForEach(OpponentLevel.allCases) { option in
+                    Button(level == option ? "\(option.displayName)  selected" : option.displayName) {
+                        level = option
+                    }
+                    .accessibilityIdentifier("level-\(option.rawValue)")
+                }
+            }
+
+            Text("Board")
+            Button("9x9") { start(size: 9) }
                 .accessibilityIdentifier("choose-9")
-            Button("19x19") { onChoose(19) }
+            Button("19x19") { start(size: 19) }
                 .accessibilityIdentifier("choose-19")
             Spacer()
         }
@@ -39,20 +62,28 @@ struct SizeChoiceView: View {
         .background(Color.black)
         .foregroundStyle(.white)
     }
+
+    private func start(size: Int) {
+        if twoPlayers {
+            onStart(GameSetup(size: size, mode: .twoPlayers))
+        } else {
+            onStart(GameSetup(size: size, mode: .ai(level)))
+        }
+    }
 }
 
 struct GameView: View {
     @StateObject private var session: GameSession
     let onLeave: () -> Void
 
-    init(size: Int, onLeave: @escaping () -> Void) {
-        _session = StateObject(wrappedValue: GameSession(size: size))
+    init(setup: GameSetup, onLeave: @escaping () -> Void) {
+        _session = StateObject(wrappedValue: GameSession(setup: setup))
         self.onLeave = onLeave
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("\(session.size)x\(session.size) vs \(session.opponentLevel.displayName)")
+            Text(session.title)
             Text(session.status)
                 .accessibilityIdentifier("status")
                 .fixedSize(horizontal: false, vertical: true)
@@ -64,13 +95,13 @@ struct GameView: View {
             BoardView(
                 board: session.board,
                 lastPoint: session.game.lastPoint,
-                enabled: !session.game.isOver && !session.aiThinking && session.game.toPlay == .black,
+                enabled: session.canHumanMove,
                 onTap: { session.tap($0) }
             )
 
             HStack {
                 Button("Pass") { session.pass() }
-                    .disabled(session.game.isOver || session.aiThinking || session.game.toPlay != .black)
+                    .disabled(!session.canHumanMove)
                     .accessibilityIdentifier("pass")
                 Spacer()
                 Button("New game") { onLeave() }

@@ -7,22 +7,45 @@ final class GameSession: ObservableObject {
     @Published private(set) var aiThinking = false
     @Published var lastError: String?
 
-    let opponentLevel: OpponentLevel
-    private let opponent: GoOpponent
-    let humanColor: Stone = .black
+    let setup: GameSetup
+    private let opponent: GoOpponent?
 
-    init(size: Int, opponentLevel: OpponentLevel = .amyBotBeginner) {
-        self.opponentLevel = opponentLevel
-        self.opponent = opponentLevel.makeOpponent()
-        self.game = GoGame(size: size)
+    init(setup: GameSetup) {
+        self.setup = setup
+        switch setup.mode {
+        case .ai(let level):
+            self.opponent = level.makeOpponent()
+        case .twoPlayers:
+            self.opponent = nil
+        }
+        self.game = GoGame(size: setup.size)
         self.status = "Black to play"
     }
 
     var board: GoBoard { game.board }
     var size: Int { game.size }
 
+    var title: String {
+        switch setup.mode {
+        case .ai(let level):
+            return "\(size)x\(size) vs \(level.displayName)"
+        case .twoPlayers:
+            return "\(size)x\(size) two players"
+        }
+    }
+
+    var canHumanMove: Bool {
+        guard !game.isOver, !aiThinking else { return false }
+        switch setup.mode {
+        case .twoPlayers:
+            return true
+        case .ai:
+            return game.toPlay == .black
+        }
+    }
+
     func tap(_ point: Point) {
-        guard !game.isOver, !aiThinking, game.toPlay == humanColor else { return }
+        guard canHumanMove else { return }
         switch game.play(point) {
         case .success:
             lastError = nil
@@ -35,7 +58,7 @@ final class GameSession: ObservableObject {
     }
 
     func pass() {
-        guard !game.isOver, !aiThinking, game.toPlay == humanColor else { return }
+        guard canHumanMove else { return }
         game.pass()
         lastError = nil
         publishGame()
@@ -44,10 +67,10 @@ final class GameSession: ObservableObject {
     }
 
     private func scheduleAIIfNeeded() {
-        guard !game.isOver, game.toPlay != humanColor else { return }
+        guard case .ai = setup.mode, let opponent, !game.isOver, game.toPlay == .white else { return }
         aiThinking = true
         status = "\(opponent.displayName) to play"
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
             self?.playAIMove()
         }
     }
@@ -58,7 +81,7 @@ final class GameSession: ObservableObject {
             publishGame()
             refreshStatus()
         }
-        guard !game.isOver, game.toPlay != humanColor else { return }
+        guard let opponent, !game.isOver, game.toPlay == .white else { return }
 
         switch opponent.chooseMove(in: game) {
         case .play(let point):
@@ -73,7 +96,6 @@ final class GameSession: ObservableObject {
     }
 
     private func publishGame() {
-        // GoGame is a class; reassign so SwiftUI sees the change.
         game = game.copy()
     }
 
@@ -82,14 +104,15 @@ final class GameSession: ObservableObject {
             status = game.resultText()
             return
         }
-        if game.toPlay == humanColor {
-            var text = "Black to play"
-            if game.lastMove == .pass {
-                text += "  White passed"
-            }
-            status = text
-        } else {
+        let side = game.toPlay.name
+        if case .ai = setup.mode, game.toPlay == .white, let opponent {
             status = "\(opponent.displayName) to play"
+            return
         }
+        var text = "\(side) to play"
+        if game.lastMove == .pass {
+            text += "  \(game.toPlay.opponent.name) passed"
+        }
+        status = text
     }
 }
