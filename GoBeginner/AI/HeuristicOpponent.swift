@@ -21,9 +21,9 @@ struct HeuristicOpponent: GoOpponent {
 
     var displayName: String {
         switch level {
-        case .easy: return "Easy"
-        case .medium: return "Medium"
-        case .strong: return "Strong"
+        case .easy: return "20k"
+        case .medium: return "15k"
+        case .strong: return "12k"
         }
     }
 

@@ -18,17 +18,17 @@ enum OpponentLevel: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .beginner: return "Beginner"
-        case .easy: return "Easy"
-        case .medium: return "Medium"
-        case .strong: return "Strong"
+        case .beginner: return "25k"
+        case .easy: return "20k"
+        case .medium: return "15k"
+        case .strong: return "12k"
         }
     }
 
     func makeOpponent() -> GoOpponent {
         switch self {
         case .beginner:
-            return AmyBotBeginner()
+            return BeginnerOpponent()
         case .easy:
             return HeuristicOpponent(level: .easy)
         case .medium:

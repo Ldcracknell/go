@@ -1,15 +1,10 @@
 import Foundation
 
-/// Local stand-in for OGS amybot-beginner.
-///
-/// The real bot is a closed TensorFlow network run by siimphh. Public notes say
-/// it is calibrated around beginner strength, uses reduced reading, and injects
-/// noise into its evaluations. This opponent copies that *behavior*: shallow
-/// tactics, noisy move choice, missed atari, weak life-and-death, and occasional
-/// resignation. It is not the original engine.
-struct AmyBotBeginner: GoOpponent {
-    let id = "amybot-beginner"
-    let displayName = "Beginner"
+/// Weakest local opponent, labeled 25k.
+/// Shallow tactics, noisy move choice, missed atari, and occasional resignation.
+struct BeginnerOpponent: GoOpponent {
+    let id = "25k"
+    let displayName = "25k"
     let rankLabel = "25k"
 
     func chooseMove(in game: GoGame) -> Move {
@@ -38,7 +33,7 @@ struct AmyBotBeginner: GoOpponent {
             return .pass
         }
 
-        // Beginner noise: sometimes ignore the ranking and pick a random legal point.
+        // Sometimes ignore the ranking and pick a random legal point.
         if Double.random(in: 0..<1) < 0.14 {
             if let randomPoint = legal.randomElement() {
                 return .play(randomPoint)
@@ -56,7 +51,6 @@ struct AmyBotBeginner: GoOpponent {
 
     private func noisyScore(of point: Point, in game: GoGame) -> Double {
         var score = baseScore(of: point, in: game)
-        // Matches the public note that amybot-beginner injects noise into evaluation.
         score += Double.random(in: -16...16)
         return score
     }
@@ -114,7 +108,7 @@ struct AmyBotBeginner: GoOpponent {
 
     private func saveBonus(before game: GoGame, at point: Point, color: Stone) -> Double {
         var bonus = 0.0
-        // Beginners often miss atari. Drop the save bonus some of the time.
+        // Often misses atari. Drop the save bonus some of the time.
         let noticesAtari = Double.random(in: 0..<1) > 0.38
         guard noticesAtari else { return 0 }
 

@@ -103,7 +103,7 @@ struct RulesTests {
         // AI returns a legal move on empty boards.
         do {
             let bots: [GoOpponent] = [
-                AmyBotBeginner(),
+                BeginnerOpponent(),
                 HeuristicOpponent(level: .easy),
                 HeuristicOpponent(level: .medium),
                 HeuristicOpponent(level: .strong)
@@ -129,7 +129,7 @@ struct RulesTests {
         // AI can finish a short random 9x9 playout without illegal moves.
         do {
             let bots: [GoOpponent] = [
-                AmyBotBeginner(),
+                BeginnerOpponent(),
                 HeuristicOpponent(level: .easy),
                 HeuristicOpponent(level: .medium),
                 HeuristicOpponent(level: .strong)
