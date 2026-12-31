@@ -4,13 +4,16 @@ struct ContentView: View {
     @State private var sizeChoice: Int?
 
     var body: some View {
-        if let sizeChoice {
-            GameView(size: sizeChoice) {
-                self.sizeChoice = nil
-            }
-        } else {
-            SizeChoiceView { size in
-                sizeChoice = size
+        ZStack {
+            Color.black.ignoresSafeArea()
+            if let sizeChoice {
+                GameView(size: sizeChoice) {
+                    self.sizeChoice = nil
+                }
+            } else {
+                SizeChoiceView { size in
+                    sizeChoice = size
+                }
             }
         }
     }
@@ -23,7 +26,7 @@ struct SizeChoiceView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Go")
                 .font(.title)
-            Text("Play against amybot-beginner (25k).")
+            Text("Play against Beginner.")
             Text("Choose a board size.")
             Button("9x9") { onChoose(9) }
                 .accessibilityIdentifier("choose-9")
@@ -33,6 +36,8 @@ struct SizeChoiceView: View {
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Color.black)
+        .foregroundStyle(.white)
     }
 }
 
@@ -47,7 +52,7 @@ struct GameView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("\(session.size)x\(session.size) vs \(session.opponentLevel.displayName) \(session.opponentLevel.rankLabel)")
+            Text("\(session.size)x\(session.size) vs \(session.opponentLevel.displayName)")
             Text(session.status)
                 .accessibilityIdentifier("status")
                 .fixedSize(horizontal: false, vertical: true)
@@ -70,11 +75,10 @@ struct GameView: View {
                 Button("New game") { onLeave() }
                     .accessibilityIdentifier("new-game")
             }
-
-            Text("You are Black. Suicide is illegal. Simple ko applies. Both pass to end. Capture dead stones before passing. Score is area plus 7.5 komi.")
-                .font(.footnote)
             Spacer(minLength: 0)
         }
         .padding()
+        .background(Color.black)
+        .foregroundStyle(.white)
     }
 }

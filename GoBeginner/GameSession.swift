@@ -46,7 +46,7 @@ final class GameSession: ObservableObject {
     private func scheduleAIIfNeeded() {
         guard !game.isOver, game.toPlay != humanColor else { return }
         aiThinking = true
-        status = "\(opponent.displayName) (\(opponent.rankLabel)) to play"
+        status = "\(opponent.displayName) to play"
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
             self?.playAIMove()
         }
@@ -89,7 +89,7 @@ final class GameSession: ObservableObject {
             }
             status = text
         } else {
-            status = "\(opponent.displayName) (\(opponent.rankLabel)) to play"
+            status = "\(opponent.displayName) to play"
         }
     }
 }

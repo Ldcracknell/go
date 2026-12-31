@@ -1,11 +1,11 @@
-# Go vs amybot-beginner
+# Go vs Beginner
 
-Bare-minimum iPhone app for playing Go against a local 25k-style opponent. Rules and AI run on the device. No server, no network, no OGS connection.
+Bare-minimum iPhone app for playing Go against a local beginner opponent. Rules and AI run on the device. No server, no network, no OGS connection.
 
 ## What it does
 
 - Choose 9x9 or 19x19
-- Play Black against `amybot-beginner` (25k)
+- Play Black against Beginner
 - Legal moves, captures, simple ko, suicide illegal, pass
 - Game ends when both pass, or if the AI resigns
 - Area scoring with 7.5 komi. Capture dead stones before both players pass.

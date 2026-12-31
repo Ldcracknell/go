@@ -9,7 +9,7 @@ import Foundation
 /// resignation. It is not the original engine.
 struct AmyBotBeginner: GoOpponent {
     let id = "amybot-beginner"
-    let displayName = "amybot-beginner"
+    let displayName = "Beginner"
     let rankLabel = "25k"
 
     func chooseMove(in game: GoGame) -> Move {

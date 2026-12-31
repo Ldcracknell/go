@@ -15,7 +15,7 @@ struct BoardView: View {
             let step = grid / CGFloat(board.size - 1)
 
             ZStack {
-                Color(white: 0.92)
+                Color(red: 0.22, green: 0.18, blue: 0.12)
                 Canvas { context, _ in
                     var lines = Path()
                     for i in 0..<board.size {
@@ -25,7 +25,7 @@ struct BoardView: View {
                         lines.move(to: CGPoint(x: offset, y: inset))
                         lines.addLine(to: CGPoint(x: offset, y: inset + grid))
                     }
-                    context.stroke(lines, with: .color(.black), lineWidth: 1)
+                    context.stroke(lines, with: .color(Color(white: 0.82)), lineWidth: 1)
 
                     for star in starPoints(size: board.size) {
                         let center = CGPoint(
@@ -35,7 +35,7 @@ struct BoardView: View {
                         let r: CGFloat = board.size == 9 ? 2.5 : 2
                         context.fill(
                             Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2)),
-                            with: .color(.black)
+                            with: .color(Color(white: 0.82))
                         )
                     }
 
@@ -55,8 +55,12 @@ struct BoardView: View {
                                 width: stoneR * 2,
                                 height: stoneR * 2
                             )
-                            context.fill(Path(ellipseIn: rect), with: .color(stone == .black ? .black : .white))
-                            context.stroke(Path(ellipseIn: rect), with: .color(.black), lineWidth: 1)
+                            context.fill(Path(ellipseIn: rect), with: .color(stone == .black ? Color(white: 0.05) : .white))
+                            context.stroke(
+                                Path(ellipseIn: rect),
+                                with: .color(stone == .black ? Color(white: 0.75) : Color(white: 0.15)),
+                                lineWidth: 1
+                            )
 
                             if lastPoint == point {
                                 let mark: CGFloat = max(2, stoneR * 0.28)

@@ -18,7 +18,7 @@ enum OpponentLevel: String, CaseIterable, Identifiable {
     var displayName: String {
         switch self {
         case .amyBotBeginner:
-            return "amybot-beginner"
+            return "Beginner"
         }
     }
 
