@@ -24,50 +24,113 @@ struct SetupView: View {
 
     @State private var twoPlayers = false
     @State private var level: OpponentLevel = .beginner
+    @State private var boardSize = 9
+
+    private let boardBrown = Color(.sRGB, red: 125 / 255, green: 59 / 255, blue: 41 / 255, opacity: 1)
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 22) {
             Text("Go")
-                .font(.title)
+                .font(.largeTitle.weight(.semibold))
 
-            Text("Mode")
-            Button(twoPlayers ? "Against AI" : "Against AI  selected") {
-                twoPlayers = false
-            }
-            .accessibilityIdentifier("mode-ai")
-            Button(twoPlayers ? "Two players  selected" : "Two players") {
-                twoPlayers = true
-            }
-            .accessibilityIdentifier("mode-two")
-
-            if !twoPlayers {
-                Text("Difficulty")
-                ForEach(OpponentLevel.allCases) { option in
-                    Button(level == option ? "\(option.displayName)  selected" : option.displayName) {
-                        level = option
+            menuSection("Mode") {
+                HStack(spacing: 10) {
+                    choiceButton("Against AI", selected: !twoPlayers, id: "mode-ai") {
+                        twoPlayers = false
                     }
-                    .accessibilityIdentifier("level-\(option.rawValue)")
+                    choiceButton("Two players", selected: twoPlayers, id: "mode-two") {
+                        twoPlayers = true
+                    }
                 }
             }
 
-            Text("Board")
-            Button("9x9") { start(size: 9) }
-                .accessibilityIdentifier("choose-9")
-            Button("19x19") { start(size: 19) }
-                .accessibilityIdentifier("choose-19")
-            Spacer()
+            if !twoPlayers {
+                menuSection("Difficulty") {
+                    VStack(spacing: 10) {
+                        HStack(spacing: 10) {
+                            levelButton(.beginner)
+                            levelButton(.easy)
+                        }
+                        HStack(spacing: 10) {
+                            levelButton(.medium)
+                            levelButton(.strong)
+                        }
+                    }
+                }
+            }
+
+            menuSection("Board") {
+                HStack(spacing: 10) {
+                    choiceButton("9x9", selected: boardSize == 9, id: "choose-9") {
+                        boardSize = 9
+                    }
+                    choiceButton("19x19", selected: boardSize == 19, id: "choose-19") {
+                        boardSize = 19
+                    }
+                }
+            }
+
+            Spacer(minLength: 12)
+
+            Button(action: start) {
+                Text("Start")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 52)
+                    .foregroundStyle(.black)
+                    .background(Color.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("start")
         }
-        .padding()
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
+        .padding(.bottom, 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color.black)
         .foregroundStyle(.white)
     }
 
-    private func start(size: Int) {
+    private func menuSection<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color(white: 0.62))
+            content()
+        }
+    }
+
+    private func levelButton(_ option: OpponentLevel) -> some View {
+        choiceButton(option.displayName, selected: level == option, id: "level-\(option.rawValue)") {
+            level = option
+        }
+    }
+
+    private func choiceButton(_ title: String, selected: Bool, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.body.weight(selected ? .semibold : .regular))
+                .frame(maxWidth: .infinity)
+                .frame(height: 48)
+                .foregroundStyle(.white)
+                .background(selected ? boardBrown : Color(white: 0.14))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .stroke(selected ? boardBrown : Color(white: 0.28), lineWidth: 1)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func start() {
         if twoPlayers {
-            onStart(GameSetup(size: size, mode: .twoPlayers))
+            onStart(GameSetup(size: boardSize, mode: .twoPlayers))
         } else {
-            onStart(GameSetup(size: size, mode: .ai(level)))
+            onStart(GameSetup(size: boardSize, mode: .ai(level)))
         }
     }
 }
