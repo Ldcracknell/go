@@ -72,9 +72,11 @@ struct GameView: View {
                 Button("Pass") { session.pass() }
                     .disabled(session.game.isOver || session.aiThinking || session.game.toPlay != .black)
                     .accessibilityIdentifier("pass")
+                Spacer()
                 Button("New game") { onLeave() }
                     .accessibilityIdentifier("new-game")
             }
+            .frame(maxWidth: .infinity)
             Spacer(minLength: 0)
         }
         .padding()
