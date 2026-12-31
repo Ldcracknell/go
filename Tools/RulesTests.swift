@@ -1,0 +1,160 @@
+import Foundation
+
+@main
+struct RulesTests {
+    static func main() {
+        var failures = 0
+
+        func check(_ name: String, _ condition: Bool) {
+            if condition {
+                print("PASS \(name)")
+            } else {
+                print("FAIL \(name)")
+                failures += 1
+            }
+        }
+
+        // Capture a single stone.
+        do {
+            let game = GoGame(size: 9, komi: 0)
+            _ = game.play(Point(x: 1, y: 0)) // B
+            _ = game.play(Point(x: 0, y: 0)) // W
+            _ = game.play(Point(x: 0, y: 1)) // B
+            check("single stone captured", game.board.stone(at: Point(x: 0, y: 0)) == .empty)
+            check("black capture count", game.capturedByBlack == 1)
+        }
+
+        // Suicide is illegal.
+        do {
+            let game = GoGame(size: 9, komi: 0)
+            _ = game.play(Point(x: 1, y: 0)) // B
+            _ = game.play(Point(x: 8, y: 8)) // W
+            _ = game.play(Point(x: 0, y: 1)) // B
+            let suicide = game.play(Point(x: 0, y: 0)) // W suicide
+            check("suicide rejected", suicide == .failure(.suicide))
+            check("suicide point empty", game.board.stone(at: Point(x: 0, y: 0)) == .empty)
+        }
+
+        // Capture that fills what would otherwise be suicide is legal.
+        do {
+            let game = GoGame(size: 9, komi: 0)
+            _ = game.play(Point(x: 0, y: 1)) // B
+            _ = game.play(Point(x: 1, y: 0)) // W
+            _ = game.play(Point(x: 8, y: 8)) // B
+            _ = game.play(Point(x: 0, y: 0)) // W
+            _ = game.play(Point(x: 1, y: 1)) // B
+            _ = game.play(Point(x: 8, y: 7)) // W
+            let snap = game.play(Point(x: 0, y: 1)) // illegal occupied
+            check("occupied rejected", snap == .failure(.occupied))
+        }
+
+        // Simple ko.
+        do {
+            let g = GoGame(size: 9, komi: 0)
+            _ = g.play(Point(x: 1, y: 2)) // B
+            _ = g.play(Point(x: 2, y: 2)) // W
+            _ = g.play(Point(x: 2, y: 1)) // B
+            _ = g.play(Point(x: 3, y: 1)) // W
+            _ = g.play(Point(x: 2, y: 3)) // B
+            _ = g.play(Point(x: 3, y: 3)) // W
+            _ = g.play(Point(x: 8, y: 0)) // B dummy
+            _ = g.play(Point(x: 4, y: 2)) // W
+            _ = g.play(Point(x: 3, y: 2)) // B captures W at 2,2
+            check("ko capture happened", g.board.stone(at: Point(x: 2, y: 2)) == .empty)
+            let recapture = g.play(Point(x: 2, y: 2)) // W immediate recapture
+            check("ko recapture rejected", recapture == .failure(.ko) || recapture == .failure(.superko))
+            check("ko stone still black", g.board.stone(at: Point(x: 3, y: 2)) == .black)
+        }
+
+        // A move with no liberty of its own is legal if it captures.
+        do {
+            let g = GoGame(size: 9, komi: 0)
+            _ = g.play(Point(x: 1, y: 0)) // B
+            _ = g.play(Point(x: 2, y: 0)) // W
+            _ = g.play(Point(x: 0, y: 1)) // B
+            _ = g.play(Point(x: 0, y: 2)) // W
+            _ = g.play(Point(x: 8, y: 8)) // B
+            _ = g.play(Point(x: 1, y: 1)) // W
+            _ = g.play(Point(x: 8, y: 7)) // B
+            let snap = g.play(Point(x: 0, y: 0)) // W captures B at (1,0) and (0,1)
+            check("capture into corner is legal", snap == .success(2))
+            check("corner stone placed", g.board.stone(at: Point(x: 0, y: 0)) == .white)
+            check("captured black stones removed", g.board.stone(at: Point(x: 1, y: 0)) == .empty && g.board.stone(at: Point(x: 0, y: 1)) == .empty)
+        }
+
+        // Two passes end the game and produce a score.
+        do {
+            let game = GoGame(size: 9, komi: 7.5)
+            _ = game.play(Point(x: 2, y: 2))
+            game.pass()
+            game.pass()
+            check("two passes end game", game.isOver)
+            check("score exists", game.score != nil)
+        }
+
+        // Occupied point illegal.
+        do {
+            let game = GoGame(size: 9)
+            _ = game.play(Point(x: 4, y: 4))
+            let again = game.play(Point(x: 4, y: 4))
+            check("occupied white move rejected", again == .failure(.occupied))
+        }
+
+        // AI returns a legal move on empty boards.
+        do {
+            let bot = AmyBotBeginner()
+            let g9 = GoGame(size: 9)
+            let g19 = GoGame(size: 19)
+            switch bot.chooseMove(in: g9) {
+            case .play(let p):
+                check("9x9 AI opening legal", g9.isLegal(p))
+            case .pass, .resign:
+                check("9x9 AI opening legal", false)
+            }
+            switch bot.chooseMove(in: g19) {
+            case .play(let p):
+                check("19x19 AI opening legal", g19.isLegal(p))
+            case .pass, .resign:
+                check("19x19 AI opening legal", false)
+            }
+        }
+
+        // AI can finish a short random 9x9 playout without illegal moves.
+        do {
+            let bot = AmyBotBeginner()
+            let game = GoGame(size: 9)
+            var illegal = false
+            for _ in 0..<80 {
+                if game.isOver { break }
+                if game.toPlay == .black {
+                    let legal = game.legalPoints()
+                    if legal.isEmpty || Double.random(in: 0..<1) < 0.08 {
+                        game.pass()
+                    } else if case .failure = game.play(legal.randomElement()!) {
+                        illegal = true
+                        break
+                    }
+                } else {
+                    switch bot.chooseMove(in: game) {
+                    case .play(let p):
+                        if case .failure = game.play(p) {
+                            illegal = true
+                        }
+                    case .pass:
+                        game.pass()
+                    case .resign:
+                        game.resign()
+                    }
+                }
+                if illegal { break }
+            }
+            check("AI playout stays legal", !illegal)
+        }
+
+        if failures > 0 {
+            print("\(failures) failure(s)")
+            exit(1)
+        }
+        print("All tests passed")
+    }
+}

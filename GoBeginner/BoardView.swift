@@ -1,0 +1,116 @@
+import SwiftUI
+
+struct BoardView: View {
+    let board: GoBoard
+    let lastPoint: Point?
+    let enabled: Bool
+    let onTap: (Point) -> Void
+
+    var body: some View {
+        GeometryReader { geo in
+            let side = min(geo.size.width, geo.size.height)
+            // Margin is wide enough that edge stones stay fully on the board.
+            let inset = side / CGFloat(board.size + 1)
+            let grid = side - inset * 2
+            let step = grid / CGFloat(board.size - 1)
+
+            ZStack {
+                Color(white: 0.92)
+                Canvas { context, _ in
+                    var lines = Path()
+                    for i in 0..<board.size {
+                        let offset = inset + CGFloat(i) * step
+                        lines.move(to: CGPoint(x: inset, y: offset))
+                        lines.addLine(to: CGPoint(x: inset + grid, y: offset))
+                        lines.move(to: CGPoint(x: offset, y: inset))
+                        lines.addLine(to: CGPoint(x: offset, y: inset + grid))
+                    }
+                    context.stroke(lines, with: .color(.black), lineWidth: 1)
+
+                    for star in starPoints(size: board.size) {
+                        let center = CGPoint(
+                            x: inset + CGFloat(star.x) * step,
+                            y: inset + CGFloat(star.y) * step
+                        )
+                        let r: CGFloat = board.size == 9 ? 2.5 : 2
+                        context.fill(
+                            Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2)),
+                            with: .color(.black)
+                        )
+                    }
+
+                    let stoneR = step * 0.40
+                    for y in 0..<board.size {
+                        for x in 0..<board.size {
+                            let point = Point(x: x, y: y)
+                            let stone = board.stone(at: point)
+                            guard stone != .empty else { continue }
+                            let center = CGPoint(
+                                x: inset + CGFloat(x) * step,
+                                y: inset + CGFloat(y) * step
+                            )
+                            let rect = CGRect(
+                                x: center.x - stoneR,
+                                y: center.y - stoneR,
+                                width: stoneR * 2,
+                                height: stoneR * 2
+                            )
+                            context.fill(Path(ellipseIn: rect), with: .color(stone == .black ? .black : .white))
+                            context.stroke(Path(ellipseIn: rect), with: .color(.black), lineWidth: 1)
+
+                            if lastPoint == point {
+                                let mark: CGFloat = max(2, stoneR * 0.28)
+                                let markRect = CGRect(
+                                    x: center.x - mark,
+                                    y: center.y - mark,
+                                    width: mark * 2,
+                                    height: mark * 2
+                                )
+                                context.fill(
+                                    Path(ellipseIn: markRect),
+                                    with: .color(stone == .black ? .white : .black)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                ForEach(0..<board.size, id: \.self) { y in
+                    ForEach(0..<board.size, id: \.self) { x in
+                        let point = Point(x: x, y: y)
+                        Button {
+                            onTap(point)
+                        } label: {
+                            Color.clear
+                                .frame(width: step, height: step)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(!enabled)
+                        .position(
+                            x: inset + CGFloat(x) * step,
+                            y: inset + CGFloat(y) * step
+                        )
+                        .accessibilityLabel("\(x),\(y)")
+                        .accessibilityIdentifier("point-\(x)-\(y)")
+                    }
+                }
+            }
+            .frame(width: side, height: side)
+            .clipped()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .aspectRatio(1, contentMode: .fit)
+    }
+
+    private func starPoints(size: Int) -> [Point] {
+        let coords = size == 9 ? [2, 4, 6] : [3, 9, 15]
+        var points: [Point] = []
+        for y in coords {
+            for x in coords {
+                points.append(Point(x: x, y: y))
+            }
+        }
+        return points
+    }
+}
