@@ -396,66 +396,277 @@ struct GameView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(session.title)
-            Text(session.displayStatus)
-                .accessibilityIdentifier("status")
-                .fixedSize(horizontal: false, vertical: true)
-            Text("Captures  Black \(session.displayedCapturedByBlack)  White \(session.displayedCapturedByWhite)")
-
-            BoardView(
-                board: session.board,
-                lastPoint: session.displayedLastPoint,
-                enabled: session.canHumanMove,
-                onTap: { session.tap($0) }
-            )
-
-            HStack {
-                Button("Pass") { session.pass() }
-                    .disabled(!session.canHumanMove)
-                    .accessibilityIdentifier("pass")
-                Spacer()
-                HStack(spacing: 8) {
-                    Button {
-                        session.stepBack()
-                    } label: {
-                        Image(systemName: "chevron.left")
-                            .font(.body.weight(.semibold))
-                            .frame(width: 40, height: 36)
-                            .contentShape(Rectangle())
-                    }
-                    .disabled(!session.canStepBack)
-                    .accessibilityLabel("Previous move")
-                    .accessibilityIdentifier("history-back")
-
-                    Button {
-                        session.stepForward()
-                    } label: {
-                        Image(systemName: "chevron.right")
-                            .font(.body.weight(.semibold))
-                            .frame(width: 40, height: 36)
-                            .contentShape(Rectangle())
-                    }
-                    .disabled(!session.canStepForward)
-                    .accessibilityLabel("Next move")
-                    .accessibilityIdentifier("history-forward")
-                }
-                Spacer()
-                Button("New game") {
-                    session.cancelAI()
-                    onLeave()
-                }
-                    .accessibilityIdentifier("new-game")
+        Group {
+            if session.isTwoPlayers {
+                twoPlayerBody
+            } else {
+                aiBody
             }
-            .frame(maxWidth: .infinity)
-            Spacer(minLength: 0)
         }
-        .padding(.horizontal, 4)
-        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black)
         .foregroundStyle(.white)
         .onDisappear {
             session.cancelAI()
         }
+    }
+
+    private var aiBody: some View {
+        VStack(spacing: 0) {
+            HStack {
+                if let rating = session.opponentLabel {
+                    Text(rating)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Color(white: 0.68))
+                        .accessibilityIdentifier("opponent-label")
+                }
+                Spacer()
+                newGameButton
+            }
+            .frame(height: 44)
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+
+            Spacer(minLength: 8)
+
+            HStack(alignment: .center, spacing: 12) {
+                HStack(spacing: 7) {
+                    if !session.isViewingHistory && !session.game.isOver {
+                        stoneDot(session.game.toPlay, size: 10)
+                    }
+                    Text(session.displayStatus)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.white)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("status")
+                }
+                Spacer(minLength: 8)
+                HStack(spacing: 12) {
+                    captureCounter(color: .black, count: session.displayedCapturedByBlack)
+                    captureCounter(color: .white, count: session.displayedCapturedByWhite)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 10)
+
+            boardSection
+
+            Spacer(minLength: 8)
+
+            HStack {
+                pillButton(
+                    title: "Pass",
+                    disabled: !session.canHumanMove,
+                    minWidth: 88,
+                    height: 44,
+                    id: "pass"
+                ) {
+                    session.pass()
+                }
+                Spacer()
+                historyArrows(buttonSize: 44)
+            }
+            .frame(height: 44)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 12)
+        }
+    }
+
+    private var twoPlayerBody: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Spacer()
+                newGameButton
+            }
+            .frame(height: 40)
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+
+            Spacer(minLength: 8)
+
+            twoPlayerPanel(for: .white)
+                .rotationEffect(.degrees(180))
+                .padding(.horizontal, 16)
+                .padding(.bottom, 10)
+
+            boardSection
+
+            twoPlayerPanel(for: .black)
+                .padding(.horizontal, 16)
+                .padding(.top, 10)
+
+            Spacer(minLength: 8)
+
+            HStack {
+                Spacer()
+                historyArrows(buttonSize: 40)
+                Spacer()
+            }
+            .frame(height: 40)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 8)
+        }
+    }
+
+    private func twoPlayerPanel(for color: Stone) -> some View {
+        let isActiveTurn = !session.isViewingHistory && !session.game.isOver && session.game.toPlay == color
+        let isHighlighted = isActiveTurn || session.isViewingHistory || session.game.isOver
+        let canPass = session.canPass(for: color)
+
+        return HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 7) {
+                    stoneDot(color, size: 10)
+                    Text(session.twoPlayerStatus(for: color))
+                        .font(.subheadline.weight(isHighlighted ? .semibold : .regular))
+                        .foregroundStyle(isHighlighted ? Color.white : Color(white: 0.48))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier(color == .black ? "status" : "status-white")
+                }
+                Text("Captures \(session.captures(for: color))")
+                    .font(.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(Color(white: 0.62))
+            }
+
+            Spacer(minLength: 8)
+
+            pillButton(
+                title: "Pass",
+                disabled: !canPass,
+                minWidth: 78,
+                height: 40,
+                id: color == .black ? "pass" : "pass-white"
+            ) {
+                session.pass(for: color)
+            }
+        }
+    }
+
+    private var boardSection: some View {
+        BoardView(
+            board: session.board,
+            lastPoint: session.displayedLastPoint,
+            enabled: session.canHumanMove,
+            onTap: { session.tap($0) }
+        )
+        .padding(.horizontal, 4)
+    }
+
+    private var newGameButton: some View {
+        Button {
+            session.cancelAI()
+            onLeave()
+        } label: {
+            Text("New game")
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(Color(white: 0.78))
+                .padding(.horizontal, 12)
+                .frame(height: 34)
+                .background(Color(white: 0.14))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .stroke(Color(white: 0.28), lineWidth: 1)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("new-game")
+    }
+
+    private func historyArrows(buttonSize: CGFloat) -> some View {
+        HStack(spacing: 8) {
+            arrowButton(
+                systemName: "chevron.left",
+                label: "Previous move",
+                id: "history-back",
+                disabled: !session.canStepBack,
+                size: buttonSize
+            ) {
+                session.stepBack()
+            }
+            arrowButton(
+                systemName: "chevron.right",
+                label: "Next move",
+                id: "history-forward",
+                disabled: !session.canStepForward,
+                size: buttonSize
+            ) {
+                session.stepForward()
+            }
+        }
+    }
+
+    private func arrowButton(
+        systemName: String,
+        label: String,
+        id: String,
+        disabled: Bool,
+        size: CGFloat,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(disabled ? Color(white: 0.30) : Color.white)
+                .frame(width: size, height: size)
+                .background(disabled ? Color(white: 0.09) : Color(white: 0.14))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .stroke(disabled ? Color(white: 0.18) : Color(white: 0.28), lineWidth: 1)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(id)
+    }
+
+    private func pillButton(
+        title: String,
+        disabled: Bool,
+        minWidth: CGFloat,
+        height: CGFloat,
+        id: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(disabled ? Color(white: 0.32) : Color.white)
+                .padding(.horizontal, 14)
+                .frame(minWidth: minWidth)
+                .frame(height: height)
+                .background(disabled ? Color(white: 0.09) : Color(white: 0.14))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .stroke(disabled ? Color(white: 0.18) : Color(white: 0.28), lineWidth: 1)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .accessibilityIdentifier(id)
+    }
+
+    private func captureCounter(color: Stone, count: Int) -> some View {
+        HStack(spacing: 5) {
+            stoneDot(color, size: 10)
+            Text("\(count)")
+                .font(.subheadline)
+                .monospacedDigit()
+                .foregroundStyle(Color(white: 0.72))
+        }
+    }
+
+    private func stoneDot(_ color: Stone, size: CGFloat) -> some View {
+        Circle()
+            .fill(color == .black ? Color(white: 0.05) : Color.white)
+            .overlay(
+                Circle()
+                    .stroke(color == .black ? Color(white: 0.75) : Color(white: 0.25), lineWidth: 1)
+            )
+            .frame(width: size, height: size)
     }
 }

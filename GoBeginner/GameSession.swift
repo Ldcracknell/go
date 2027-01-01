@@ -79,13 +79,24 @@ final class GameSession: ObservableObject {
         return text
     }
 
-    var title: String {
+    var isTwoPlayers: Bool {
+        if case .twoPlayers = setup.mode {
+            return true
+        }
+        return false
+    }
+
+    var opponentLabel: String? {
         switch setup.mode {
         case .ai(let strength):
-            return "\(size)x\(size) vs \(strength.displayName)"
+            return strength.displayName
         case .twoPlayers:
-            return "\(size)x\(size) two players"
+            return nil
         }
+    }
+
+    var title: String {
+        opponentLabel ?? ""
     }
 
     var canHumanMove: Bool {
@@ -96,6 +107,35 @@ final class GameSession: ObservableObject {
         case .ai:
             return game.toPlay == .black
         }
+    }
+
+    func canPass(for color: Stone) -> Bool {
+        canHumanMove && game.toPlay == color
+    }
+
+    func captures(for color: Stone) -> Int {
+        switch color {
+        case .black: return displayedCapturedByBlack
+        case .white: return displayedCapturedByWhite
+        case .empty: return 0
+        }
+    }
+
+    func twoPlayerStatus(for color: Stone) -> String {
+        if isViewingHistory {
+            return displayStatus
+        }
+        if game.isOver {
+            return game.resultText()
+        }
+        if game.toPlay == color {
+            var text = "\(color.name) to play"
+            if game.lastMove == .pass {
+                text += " · \(color.opponent.name) passed"
+            }
+            return text
+        }
+        return "\(game.toPlay.name) to play"
     }
 
     func stepBack() {
@@ -140,6 +180,11 @@ final class GameSession: ObservableObject {
         publishGame()
         refreshStatus()
         scheduleAIIfNeeded()
+    }
+
+    func pass(for color: Stone) {
+        guard canPass(for: color) else { return }
+        pass()
     }
 
     private func scheduleAIIfNeeded() {

@@ -152,6 +152,32 @@ struct RulesTests {
             check("back to latest move 11", !session.isViewingHistory && session.displayedLastPoint == Point(x: 0, y: 0))
         }
 
+        // UI labels and per-player pass controls for AI vs two-player tabletop layouts.
+        do {
+            let aiSession = GameSession(setup: GameSetup(size: 19, mode: .ai(.search(SearchPreset.kyu12.settings))))
+            defer { aiSession.cancelAI() }
+            check("AI mode flag is false for twoPlayers", !aiSession.isTwoPlayers)
+            check("AI label omits board size", aiSession.opponentLabel == "12k" && aiSession.title == "12k")
+
+            let twoP = GameSession(setup: GameSetup(size: 9, mode: .twoPlayers))
+            check("two-player mode flag is true", twoP.isTwoPlayers)
+            check("two-player has no AI label", twoP.opponentLabel == nil && twoP.title.isEmpty)
+            check("black can pass on black turn", twoP.canPass(for: .black) && !twoP.canPass(for: .white))
+            check("white pass ignored on black turn", {
+                twoP.pass(for: .white)
+                return twoP.game.moveCount == 0 && twoP.game.toPlay == .black
+            }())
+
+            twoP.tap(Point(x: 4, y: 4)) // B plays
+            check("white can pass on white turn", !twoP.canPass(for: .black) && twoP.canPass(for: .white))
+            twoP.stepBack()
+            check("neither player can pass while viewing history", !twoP.canPass(for: .black) && !twoP.canPass(for: .white))
+            check("both sides show history move text", twoP.twoPlayerStatus(for: .black) == "Move 0 of 1" && twoP.twoPlayerStatus(for: .white) == "Move 0 of 1")
+            twoP.stepForward()
+            twoP.pass(for: .white)
+            check("white pass advances turn to black", twoP.game.toPlay == .black && twoP.twoPlayerStatus(for: .black) == "Black to play · White passed")
+        }
+
         // Strength catalog coverage: all 29 human ranks, 29 preaz ranks, 224 pro years.
         do {
             check("29 human ranks (20k..9d)", HumanRank.allCases.count == 29)
