@@ -4,7 +4,9 @@ struct BoardView: View {
     let board: GoBoard
     let lastPoint: Point?
     let enabled: Bool
+    let isViewingHistory: Bool
     let onTap: (Point) -> Void
+    let onReturnToLatest: () -> Void
 
     var body: some View {
         GeometryReader { geo in
@@ -16,6 +18,7 @@ struct BoardView: View {
 
             ZStack {
                 Color(.sRGB, red: 125 / 255, green: 59 / 255, blue: 41 / 255, opacity: 1)
+                    .saturation(isViewingHistory ? 0.45 : 1.0)
                 Canvas { context, _ in
                     var lines = Path()
                     for i in 0..<board.size {
@@ -98,6 +101,20 @@ struct BoardView: View {
                         .accessibilityLabel("\(x),\(y)")
                         .accessibilityIdentifier("point-\(x)-\(y)")
                     }
+                }
+
+                if isViewingHistory {
+                    Button {
+                        onReturnToLatest()
+                    } label: {
+                        Color(white: 0.5)
+                            .opacity(0.18)
+                            .frame(width: side, height: side)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Return to current board")
+                    .accessibilityIdentifier("history-return-to-latest")
                 }
             }
             .frame(width: side, height: side)

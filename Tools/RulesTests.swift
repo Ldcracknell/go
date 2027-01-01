@@ -150,6 +150,14 @@ struct RulesTests {
             check("pass snapshot status notes pass", session.displayStatus == "Move 10 of 11  White passed")
             session.stepForward()
             check("back to latest move 11", !session.isViewingHistory && session.displayedLastPoint == Point(x: 0, y: 0))
+
+            // Jumping back to latest from an earlier move restores live play without placing a stone.
+            session.stepBack()
+            session.stepBack()
+            session.stepBack()
+            check("stepped back to move 8", session.isViewingHistory && session.displayedMoveIndex == 8)
+            session.returnToLatest()
+            check("returnToLatest restores live board without moving", !session.isViewingHistory && session.displayedMoveIndex == 11 && session.game.moveCount == 11 && session.canHumanMove)
         }
 
         // UI labels and per-player pass controls for AI vs two-player tabletop layouts.

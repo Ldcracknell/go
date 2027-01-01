@@ -154,6 +154,11 @@ final class GameSession: ObservableObject {
         }
     }
 
+    func returnToLatest() {
+        guard isViewingHistory else { return }
+        viewedMoveIndex = nil
+    }
+
     func cancelAI() {
         guard !isCancelled else { return }
         isCancelled = true

@@ -548,7 +548,9 @@ struct GameView: View {
             board: session.board,
             lastPoint: session.displayedLastPoint,
             enabled: session.canHumanMove,
-            onTap: { session.tap($0) }
+            isViewingHistory: session.isViewingHistory,
+            onTap: { session.tap($0) },
+            onReturnToLatest: { session.returnToLatest() }
         )
         .padding(.horizontal, 4)
     }
