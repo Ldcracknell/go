@@ -56,7 +56,16 @@ struct SetupView: View {
 
             if !twoPlayers {
                 menuSection("Difficulty") {
-                    levelButton(.kyu12)
+                    VStack(spacing: 10) {
+                        HStack(spacing: 10) {
+                            levelButton(.kyu12)
+                            levelButton(.kyu8)
+                        }
+                        HStack(spacing: 10) {
+                            levelButton(.kyu4)
+                            levelButton(.dan1)
+                        }
+                    }
                 }
             }
 

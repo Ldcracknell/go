@@ -5,7 +5,7 @@ Bare-minimum iPhone app for playing Go. Rules and AI run on the device. No serve
 ## What it does
 
 - Choose Against AI or Two players
-- Against AI, the opponent is 12k
+- Against AI, choose 12k, 8k, 4k, or 1d
 - The menu remembers the last mode, difficulty, and board size on the device. A saved 25k, 20k, or 15k falls back to 12k
 - Choose 9x9 or 19x19
 - Against AI, you play Black
@@ -61,8 +61,9 @@ The app does not use the network. The Go rules and the opponent both run locally
 
 All levels run on the device.
 
-The 12k rank is an estimate. It has not been rated against human players.
+These ranks are estimates. The levels have not been rated against human players.
 
-- 12k takes captures and saves groups in atari, then checks whether the opponent can capture on the reply.
+- 12k is the easiest level. It takes captures and saves groups in atari, then checks whether the opponent can capture on the reply.
+- 8k, 4k, and 1d try candidate moves, play short games from each one with the 12k player, and keep the move with the best average result. Higher ranks try more candidates or more sample games. These ranks are provisional.
 
 Two players share one phone. Black moves first. Each tap or Pass belongs to the side whose turn it is. There is no AI move in that mode.

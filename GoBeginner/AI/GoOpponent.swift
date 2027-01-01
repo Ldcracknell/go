@@ -10,12 +10,18 @@ protocol GoOpponent {
 
 enum OpponentLevel: String, CaseIterable, Identifiable {
     case kyu12
+    case kyu8
+    case kyu4
+    case dan1
 
     var id: String { rawValue }
 
     var displayName: String {
         switch self {
         case .kyu12: return "12k"
+        case .kyu8: return "8k"
+        case .kyu4: return "4k"
+        case .dan1: return "1d"
         }
     }
 
@@ -23,6 +29,12 @@ enum OpponentLevel: String, CaseIterable, Identifiable {
         switch self {
         case .kyu12:
             return HeuristicOpponent(level: .strong)
+        case .kyu8:
+            return PlayoutOpponent.kyu8()
+        case .kyu4:
+            return PlayoutOpponent.kyu4()
+        case .dan1:
+            return PlayoutOpponent.dan1()
         }
     }
 
@@ -31,6 +43,12 @@ enum OpponentLevel: String, CaseIterable, Identifiable {
         switch stored {
         case "12k", "kyu12", "strong":
             return .kyu12
+        case "8k", "kyu8":
+            return .kyu8
+        case "4k", "kyu4":
+            return .kyu4
+        case "1d", "dan1":
+            return .dan1
         default:
             return .kyu12
         }

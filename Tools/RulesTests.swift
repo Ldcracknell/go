@@ -103,7 +103,10 @@ struct RulesTests {
         // AI returns a legal move on empty boards.
         do {
             let bots: [GoOpponent] = [
-                HeuristicOpponent(level: .strong)
+                HeuristicOpponent(level: .strong),
+                PlayoutOpponent.kyu8(),
+                PlayoutOpponent.kyu4(),
+                PlayoutOpponent.dan1()
             ]
             for bot in bots {
                 let g9 = GoGame(size: 9)
@@ -159,10 +162,13 @@ struct RulesTests {
             }
         }
 
-        // 12k takes a hanging stone.
+        // 12k and the stronger levels take a hanging stone.
         do {
             let bots: [GoOpponent] = [
-                HeuristicOpponent(level: .strong)
+                HeuristicOpponent(level: .strong),
+                PlayoutOpponent.kyu8(),
+                PlayoutOpponent.kyu4(),
+                PlayoutOpponent.dan1()
             ]
             for bot in bots {
                 let game = GoGame(size: 9)
@@ -186,17 +192,24 @@ struct RulesTests {
             _ = game.play(Point(x: 3, y: 3))
             _ = game.play(Point(x: 15, y: 15))
             _ = game.play(Point(x: 15, y: 3))
-            let bot = HeuristicOpponent(level: .strong)
-            let started = Date()
-            let move = bot.chooseMove(in: game)
-            let elapsed = Date().timeIntervalSince(started)
-            switch move {
-            case .play(let point):
-                check("12k 19x19 reply legal", game.isLegal(point))
-            case .pass, .resign:
-                check("12k 19x19 reply legal", false)
+            let bots: [GoOpponent] = [
+                HeuristicOpponent(level: .strong),
+                PlayoutOpponent.kyu8(),
+                PlayoutOpponent.kyu4(),
+                PlayoutOpponent.dan1()
+            ]
+            for bot in bots {
+                let started = Date()
+                let move = bot.chooseMove(in: game)
+                let elapsed = Date().timeIntervalSince(started)
+                switch move {
+                case .play(let point):
+                    check("\(bot.displayName) 19x19 reply legal", game.isLegal(point))
+                case .pass, .resign:
+                    check("\(bot.displayName) 19x19 reply legal", false)
+                }
+                check("\(bot.displayName) 19x19 reply under 2s (\(String(format: "%.2f", elapsed))s)", elapsed < 2)
             }
-            check("12k 19x19 reply under 2s (\(String(format: "%.2f", elapsed))s)", elapsed < 2)
         }
 
         if failures > 0 {
