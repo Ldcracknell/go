@@ -396,7 +396,7 @@ struct GameView: View {
     }
 
     var body: some View {
-        Group {
+        SwiftUI.Group {
             if session.isTwoPlayers {
                 twoPlayerBody
             } else {
