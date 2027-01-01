@@ -1,0 +1,61 @@
+name: Build unsigned IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build unsigned device app
+        run: |
+          set -euo pipefail
+          xcodebuild -project GoBeginner.xcodeproj -scheme GoBeginner -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          APP=$(find build/Build/Products -type d -name 'GoBeginner.app' | head -1)
+          echo "App: $APP"
+          test -n "$APP"
+          rm -rf Payload
+          mkdir Payload
+          cp -R "$APP" Payload/
+          SHORT=$(git rev-parse --short HEAD)
+          zip -qry "GoBeginner-${SHORT}.ipa" Payload
+          ls -l "GoBeginner-${SHORT}.ipa"
+          shasum -a 256 "GoBeginner-${SHORT}.ipa"
+          unzip -l "GoBeginner-${SHORT}.ipa" | grep -E '\.gz$' || true
+          echo "SHORT=$SHORT" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GoBeginner-${{ env.SHORT }}
+          path: GoBeginner-${{ env.SHORT }}.ipa
+
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="ipa-${SHORT}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "GoBeginner-${SHORT}.ipa" --clobber
+          else
+            gh release create "$TAG" "GoBeginner-${SHORT}.ipa" \
+              --target "$GITHUB_SHA" \
+              --title "Unsigned IPA ${SHORT}" \
+              --notes "Unsigned iPhone IPA built from ${GITHUB_SHA}." \
+              --prerelease
+          fi
