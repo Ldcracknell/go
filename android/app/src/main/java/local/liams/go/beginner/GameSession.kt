@@ -16,16 +16,18 @@ import local.liams.go.beginner.engine.Stone
 /**
  * One game on screen: turn handling, the AI opponent, and read-only move history.
  * Without an [opponent], two players share the phone. Against one, the human plays Black.
+ * A [game] already in progress carries on from where it was, including the AI's turn.
  * Use from the main thread. AI work runs on [aiExecutor] and returns through [mainExecutor].
  */
 class GameSession(
-    size: Int,
+    game: GoGame,
     private val opponent: GoOpponent?,
     private val aiExecutor: Executor,
     private val mainExecutor: Executor,
+    private val onGameChange: (GoGame) -> Unit = {},
 ) {
     /** Replaced with a fresh copy on every change, which is what makes the UI update. */
-    var game by mutableStateOf(GoGame(size))
+    var game by mutableStateOf(game)
         private set
     private var aiThinking by mutableStateOf(false)
     private var aiFailure by mutableStateOf<String?>(null)
@@ -38,8 +40,9 @@ class GameSession(
         opponent?.let { ai ->
             aiExecutor.execute {
                 // A failure here comes up again, and is reported, when the AI has to move.
-                if (!isCancelled) runCatching { ai.startGame(size) }
+                if (!isCancelled) runCatching { ai.startGame(game.size) }
             }
+            requestAIMoveIfNeeded()
         }
     }
 
@@ -134,14 +137,18 @@ class GameSession(
     private fun finishTurn(next: GoGame) {
         game = next
         viewedMoveIndex = null
-        if (opponent != null && !next.isOver && next.toPlay == Stone.WHITE) requestAIMove(opponent, next.copy())
+        onGameChange(next)
+        requestAIMoveIfNeeded()
     }
 
-    private fun requestAIMove(opponent: GoOpponent, position: GoGame) {
+    private fun requestAIMoveIfNeeded() {
+        val ai = opponent ?: return
+        if (game.isOver || game.toPlay != Stone.WHITE) return
+        val position = game.copy()
         aiThinking = true
         aiExecutor.execute {
             if (isCancelled) return@execute
-            val move = runCatching { opponent.chooseMove(position) }
+            val move = runCatching { ai.chooseMove(position) }
             mainExecutor.execute {
                 if (!isCancelled) applyAIMove(move)
             }

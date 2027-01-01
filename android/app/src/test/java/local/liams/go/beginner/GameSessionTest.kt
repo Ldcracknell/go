@@ -38,8 +38,8 @@ class GameSessionTest {
     private val ai = ManualExecutor()
     private val main = ManualExecutor()
 
-    private fun twoPlayers() = GameSession(9, null, ai, main)
-    private fun against(opponent: GoOpponent) = GameSession(9, opponent, ai, main)
+    private fun twoPlayers() = GameSession(GoGame(9), null, ai, main)
+    private fun against(opponent: GoOpponent) = GameSession(GoGame(9), opponent, ai, main)
 
     private fun GameSession.play(vararg moves: Pair<Int, Int>) = moves.forEach { (x, y) -> tap(Point(x, y)) }
 
@@ -188,5 +188,23 @@ class GameSessionTest {
         assertEquals(1, session.game.moveCount)
         assertFalse(session.canHumanMove)
         assertTrue(session.canStepBack)
+    }
+
+    @Test
+    fun resumedGameAsksForTheMoveTheAIStillOwes() {
+        val game = GoGame(9).apply { play(Point(4, 4)) }
+        val saved = mutableListOf<GoGame>()
+        val session = GameSession(game, FakeOpponent { Move.Play(Point(0, 0)) }, ai, main, saved::add)
+        assertEquals("12k to play", session.status)
+        assertFalse(session.canHumanMove)
+        runAI()
+        assertEquals(Stone.WHITE, session.board[Point(0, 0)])
+        assertEquals("the reply is saved", listOf(2), saved.map { it.moveCount })
+
+        val opponent = FakeOpponent { error("not the AI's turn") }
+        val blackToPlay = GameSession(session.game, opponent, ai, main)
+        runAI()
+        assertEquals(0, opponent.asked)
+        assertTrue(blackToPlay.canHumanMove && blackToPlay.canStepBack)
     }
 }

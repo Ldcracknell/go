@@ -26,6 +26,8 @@ Everything needed to play offline is included in this repo:
 
 The Android app is in `android/`. It is written in Kotlin and Jetpack Compose, and needs Android 8.0 or later on a 64-bit device. It compiles the same KataGo sources and C bridge as the iOS app and packages the same model files.
 
+The current game is saved after every move, so it is still there if the system closes the app or you restart the phone. Leaving the game for the menu discards it.
+
 You need JDK 17 or later and the Android SDK. Gradle downloads any missing SDK packages once their licenses are accepted. Point it at your SDK with `ANDROID_HOME` or with `sdk.dir` in `android/local.properties`, then:
 
 ```sh

@@ -10,6 +10,7 @@ import androidx.lifecycle.AndroidViewModel
 import java.util.concurrent.Executors
 import local.liams.go.beginner.ai.KataGoOpponent
 import local.liams.go.beginner.ai.KataGoRuntime
+import local.liams.go.beginner.engine.GoGame
 
 /** Process-wide, so the loaded networks outlive any one activity. */
 private object KataGo {
@@ -20,13 +21,15 @@ private object KataGo {
         runtime ?: KataGoRuntime(context).also { runtime = it }
 }
 
-/** Keeps the menu and the game in progress across activity recreation. */
+/** Keeps the menu and the current game, which comes back even after the app has been closed. */
 class GoViewModel(application: Application) : AndroidViewModel(application) {
-    private val memory = MenuMemory(application.getSharedPreferences("menu", Context.MODE_PRIVATE))
+    private val preferences = application.getSharedPreferences("menu", Context.MODE_PRIVATE)
+    private val memory = MenuMemory(preferences)
+    private val gameMemory = GameMemory(preferences)
 
     var selection by mutableStateOf(memory.load())
         private set
-    var session by mutableStateOf<GameSession?>(null)
+    var session by mutableStateOf(gameMemory.load(selection.boardSize)?.let(::openSession))
         private set
 
     fun select(next: MenuSelection) {
@@ -36,19 +39,32 @@ class GoViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun start() {
-        val app = getApplication<Application>()
-        session = GameSession(
-            size = selection.boardSize,
-            opponent = if (selection.twoPlayers) null else KataGoOpponent(KataGo.runtime(app), selection.strength),
-            aiExecutor = KataGo.executor,
-            mainExecutor = ContextCompat.getMainExecutor(app),
-        )
+        // The menu is out of reach during a game, so its saved state is also the game's setup.
+        memory.save(selection)
+        val game = GoGame(selection.boardSize)
+        gameMemory.save(game)
+        session = openSession(game)
     }
 
     fun leave() {
         session?.cancel()
         session = null
+        gameMemory.clear()
     }
 
-    override fun onCleared() = leave()
+    private fun openSession(game: GoGame): GameSession {
+        val app = getApplication<Application>()
+        return GameSession(
+            game = game,
+            opponent = if (selection.twoPlayers) null else KataGoOpponent(KataGo.runtime(app), selection.strength),
+            aiExecutor = KataGo.executor,
+            mainExecutor = ContextCompat.getMainExecutor(app),
+            onGameChange = gameMemory::save,
+        )
+    }
+
+    /** Stops the AI but leaves the game saved. */
+    override fun onCleared() {
+        session?.cancel()
+    }
 }
