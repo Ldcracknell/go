@@ -5,7 +5,16 @@ protocol GoOpponent {
     var id: String { get }
     var displayName: String { get }
 
+    func prepare()
+    func resetGame()
+    func cancel()
     func chooseMove(in game: GoGame) -> Move
+}
+
+extension GoOpponent {
+    func prepare() {}
+    func resetGame() {}
+    func cancel() {}
 }
 
 enum OpponentLevel: String, CaseIterable, Identifiable {
@@ -25,17 +34,17 @@ enum OpponentLevel: String, CaseIterable, Identifiable {
         }
     }
 
-    func makeOpponent() -> GoOpponent {
+    var kataGoSkillLevel: KataGoSkillLevel {
         switch self {
-        case .kyu12:
-            return HeuristicOpponent(level: .strong)
-        case .kyu8:
-            return PlayoutOpponent.kyu8()
-        case .kyu4:
-            return PlayoutOpponent.kyu4()
-        case .dan1:
-            return PlayoutOpponent.dan1()
+        case .kyu12: return KATAGO_LEVEL_12K
+        case .kyu8: return KATAGO_LEVEL_8K
+        case .kyu4: return KATAGO_LEVEL_4K
+        case .dan1: return KATAGO_LEVEL_1D
         }
+    }
+
+    func makeOpponent() -> GoOpponent {
+        KataGoOpponent(level: self)
     }
 
     /// Restores a saved menu rank. Removed ranks fall back to 12k.

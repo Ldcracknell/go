@@ -182,7 +182,10 @@ struct GameView: View {
                     .disabled(!session.canHumanMove)
                     .accessibilityIdentifier("pass")
                 Spacer()
-                Button("New game") { onLeave() }
+                Button("New game") {
+                    session.cancelAI()
+                    onLeave()
+                }
                     .accessibilityIdentifier("new-game")
             }
             .frame(maxWidth: .infinity)
@@ -192,5 +195,8 @@ struct GameView: View {
         .padding(.vertical, 8)
         .background(Color.black)
         .foregroundStyle(.white)
+        .onDisappear {
+            session.cancelAI()
+        }
     }
 }

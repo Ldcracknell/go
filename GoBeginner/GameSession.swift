@@ -8,6 +8,8 @@ final class GameSession: ObservableObject {
 
     let setup: GameSetup
     private let opponent: GoOpponent?
+    private static let aiQueue = DispatchQueue(label: "local.liams.go.katago", qos: .userInitiated)
+    private var isCancelled = false
 
     init(setup: GameSetup) {
         self.setup = setup
@@ -19,6 +21,17 @@ final class GameSession: ObservableObject {
         }
         self.game = GoGame(size: setup.size)
         self.status = "Black to play"
+
+        if let opponent = self.opponent {
+            Self.aiQueue.async {
+                opponent.prepare()
+                opponent.resetGame()
+            }
+        }
+    }
+
+    deinit {
+        cancelAI()
     }
 
     var board: GoBoard { game.board }
@@ -41,6 +54,12 @@ final class GameSession: ObservableObject {
         case .ai:
             return game.toPlay == .black
         }
+    }
+
+    func cancelAI() {
+        guard !isCancelled else { return }
+        isCancelled = true
+        opponent?.cancel()
     }
 
     func tap(_ point: Point) {
@@ -67,20 +86,26 @@ final class GameSession: ObservableObject {
         guard case .ai = setup.mode, let opponent, !game.isOver, game.toPlay == .white else { return }
         aiThinking = true
         status = "\(opponent.displayName) to play"
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
-            self?.playAIMove()
+        let snapshot = game.copy()
+
+        Self.aiQueue.async { [weak self] in
+            let move = opponent.chooseMove(in: snapshot)
+            DispatchQueue.main.async {
+                guard let self, !self.isCancelled else { return }
+                self.applyAIMove(move)
+            }
         }
     }
 
-    private func playAIMove() {
+    private func applyAIMove(_ move: Move) {
         defer {
             aiThinking = false
             publishGame()
             refreshStatus()
         }
-        guard let opponent, !game.isOver, game.toPlay == .white else { return }
+        guard !game.isOver, game.toPlay == .white else { return }
 
-        switch opponent.chooseMove(in: game) {
+        switch move {
         case .play(let point):
             if case .failure = game.play(point) {
                 game.pass()

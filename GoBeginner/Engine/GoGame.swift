@@ -14,6 +14,11 @@ enum GameEnding: Equatable {
     case resignation(winner: Stone)
 }
 
+struct MoveRecord: Equatable {
+    let color: Stone
+    let move: Move
+}
+
 final class GoGame {
     let size: Int
     let komi: Double
@@ -25,6 +30,7 @@ final class GoGame {
     private(set) var capturedByBlack: Int
     private(set) var capturedByWhite: Int
     private(set) var moveCount: Int
+    private(set) var moveHistory: [MoveRecord]
     private(set) var ending: GameEnding?
     private(set) var score: ScoreResult?
     private var positionHistory: Set<Int>
@@ -42,6 +48,7 @@ final class GoGame {
         self.capturedByBlack = 0
         self.capturedByWhite = 0
         self.moveCount = 0
+        self.moveHistory = []
         self.positionHistory = [board.hashValueForSuperko()]
     }
 
@@ -55,6 +62,7 @@ final class GoGame {
         clone.capturedByBlack = capturedByBlack
         clone.capturedByWhite = capturedByWhite
         clone.moveCount = moveCount
+        clone.moveHistory = moveHistory
         clone.ending = ending
         clone.score = score
         clone.positionHistory = positionHistory
@@ -92,6 +100,7 @@ final class GoGame {
         lastMove = .play(point)
         lastPoint = point
         moveCount += 1
+        moveHistory.append(MoveRecord(color: toPlay, move: .play(point)))
         if toPlay == .black {
             capturedByBlack += captured
         } else {
@@ -108,6 +117,7 @@ final class GoGame {
         lastPoint = nil
         koPoint = nil
         moveCount += 1
+        moveHistory.append(MoveRecord(color: toPlay, move: .pass))
         toPlay = toPlay.opponent
         if consecutivePasses >= 2 {
             finishByScoring()

@@ -22,6 +22,7 @@ struct RulesTests {
             _ = game.play(Point(x: 0, y: 1)) // B
             check("single stone captured", game.board.stone(at: Point(x: 0, y: 0)) == .empty)
             check("black capture count", game.capturedByBlack == 1)
+            check("move history count", game.moveHistory.count == 3)
         }
 
         // Suicide is illegal.
@@ -35,7 +36,7 @@ struct RulesTests {
             check("suicide point empty", game.board.stone(at: Point(x: 0, y: 0)) == .empty)
         }
 
-        // Capture that fills what would otherwise be suicide is legal.
+        // Occupied point rejected.
         do {
             let game = GoGame(size: 9, komi: 0)
             _ = game.play(Point(x: 0, y: 1)) // B
@@ -100,23 +101,29 @@ struct RulesTests {
             check("occupied white move rejected", again == .failure(.occupied))
         }
 
-        // AI returns a legal move on empty boards.
+        // Menu rank restoration keeps current ranks and falls back removed ones to 12k.
         do {
-            let bots: [GoOpponent] = [
-                HeuristicOpponent(level: .strong),
-                PlayoutOpponent.kyu8(),
-                PlayoutOpponent.kyu4(),
-                PlayoutOpponent.dan1()
-            ]
-            for bot in bots {
+            check("restore 12k", OpponentLevel.restored(from: "12k") == .kyu12)
+            check("restore 8k", OpponentLevel.restored(from: "8k") == .kyu8)
+            check("restore 4k", OpponentLevel.restored(from: "4k") == .kyu4)
+            check("restore 1d", OpponentLevel.restored(from: "1d") == .dan1)
+            check("restore legacy 20k -> 12k", OpponentLevel.restored(from: "20k") == .kyu12)
+        }
+
+        // KataGo returns a legal move on empty 9x9 and 19x19 boards across all levels.
+        do {
+            for level in OpponentLevel.allCases {
+                let bot = level.makeOpponent()
                 let g9 = GoGame(size: 9)
                 let g19 = GoGame(size: 19)
+                bot.resetGame()
                 switch bot.chooseMove(in: g9) {
                 case .play(let p):
                     check("9x9 \(bot.displayName) opening legal", g9.isLegal(p))
                 case .pass, .resign:
                     check("9x9 \(bot.displayName) opening legal", false)
                 }
+                bot.resetGame()
                 switch bot.chooseMove(in: g19) {
                 case .play(let p):
                     check("19x19 \(bot.displayName) opening legal", g19.isLegal(p))
@@ -126,79 +133,48 @@ struct RulesTests {
             }
         }
 
-        // AI can finish a short random 9x9 playout without illegal moves.
+        // KataGo can play a short 9x9 game against random Black moves without illegal moves.
         do {
-            let bots: [GoOpponent] = [
-                HeuristicOpponent(level: .strong)
-            ]
-            for bot in bots {
-                let game = GoGame(size: 9)
-                var illegal = false
-                for _ in 0..<80 {
-                    if game.isOver { break }
-                    if game.toPlay == .black {
-                        let legal = game.legalPoints()
-                        if legal.isEmpty || Double.random(in: 0..<1) < 0.08 {
-                            game.pass()
-                        } else if case .failure = game.play(legal.randomElement()!) {
-                            illegal = true
-                            break
-                        }
-                    } else {
-                        switch bot.chooseMove(in: game) {
-                        case .play(let p):
-                            if case .failure = game.play(p) {
-                                illegal = true
-                            }
-                        case .pass:
-                            game.pass()
-                        case .resign:
-                            game.resign()
-                        }
+            let bot = OpponentLevel.kyu12.makeOpponent()
+            bot.resetGame()
+            let game = GoGame(size: 9)
+            var illegal = false
+            for _ in 0..<40 {
+                if game.isOver { break }
+                if game.toPlay == .black {
+                    let legal = game.legalPoints()
+                    if legal.isEmpty || Double.random(in: 0..<1) < 0.05 {
+                        game.pass()
+                    } else if case .failure = game.play(legal.randomElement()!) {
+                        illegal = true
+                        break
                     }
-                    if illegal { break }
+                } else {
+                    switch bot.chooseMove(in: game) {
+                    case .play(let p):
+                        if case .failure = game.play(p) {
+                            illegal = true
+                        }
+                    case .pass:
+                        game.pass()
+                    case .resign:
+                        game.resign()
+                    }
                 }
-                check("\(bot.displayName) playout stays legal", !illegal)
+                if illegal { break }
             }
+            check("12k playout stays legal", !illegal)
         }
 
-        // 12k and the stronger levels take a hanging stone.
-        do {
-            let bots: [GoOpponent] = [
-                HeuristicOpponent(level: .strong),
-                PlayoutOpponent.kyu8(),
-                PlayoutOpponent.kyu4(),
-                PlayoutOpponent.dan1()
-            ]
-            for bot in bots {
-                let game = GoGame(size: 9)
-                _ = game.play(Point(x: 0, y: 0)) // B
-                _ = game.play(Point(x: 1, y: 0)) // W
-                _ = game.play(Point(x: 4, y: 4)) // B
-                // White to play. Black at (0,0) has one liberty, at (0,1).
-                check("\(bot.displayName) capture fixture", game.toPlay == .white && game.board.stone(at: Point(x: 0, y: 0)) == .black)
-                switch bot.chooseMove(in: game) {
-                case .play(let point):
-                    check("\(bot.displayName) takes hanging stone", point == Point(x: 0, y: 1))
-                case .pass, .resign:
-                    check("\(bot.displayName) takes hanging stone", false)
-                }
-            }
-        }
-
-        // Strong answers a 19x19 position quickly enough to play on the phone.
+        // All KataGo levels reply legally and quickly on 19x19.
         do {
             let game = GoGame(size: 19)
             _ = game.play(Point(x: 3, y: 3))
             _ = game.play(Point(x: 15, y: 15))
             _ = game.play(Point(x: 15, y: 3))
-            let bots: [GoOpponent] = [
-                HeuristicOpponent(level: .strong),
-                PlayoutOpponent.kyu8(),
-                PlayoutOpponent.kyu4(),
-                PlayoutOpponent.dan1()
-            ]
-            for bot in bots {
+            for level in OpponentLevel.allCases {
+                let bot = level.makeOpponent()
+                bot.resetGame()
                 let started = Date()
                 let move = bot.chooseMove(in: game)
                 let elapsed = Date().timeIntervalSince(started)

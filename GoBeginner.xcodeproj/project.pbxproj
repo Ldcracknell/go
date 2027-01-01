@@ -6,8 +6,162 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		B10000000000000000000013 /* libKataGoEngine.a in Frameworks */ = {isa = PBXBuildFile; fileRef = B10000000000000000000008 /* libKataGoEngine.a */; };
+		B30000000000000000000001 /* KataGoBridge.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* KataGoBridge.cpp */; };
+		B30000000000000000000002 /* base64.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* base64.cpp */; };
+		B30000000000000000000003 /* bsearch.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* bsearch.cpp */; };
+		B30000000000000000000004 /* config_parser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004 /* config_parser.cpp */; };
+		B30000000000000000000005 /* datetime.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000005 /* datetime.cpp */; };
+		B30000000000000000000006 /* elo.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000006 /* elo.cpp */; };
+		B30000000000000000000007 /* fancymath.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000007 /* fancymath.cpp */; };
+		B30000000000000000000008 /* fileutils.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000008 /* fileutils.cpp */; };
+		B30000000000000000000009 /* global.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000009 /* global.cpp */; };
+		B3000000000000000000000A /* hash.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000A /* hash.cpp */; };
+		B3000000000000000000000B /* logger.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000B /* logger.cpp */; };
+		B3000000000000000000000C /* makedir.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000C /* makedir.cpp */; };
+		B3000000000000000000000D /* md5.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000D /* md5.cpp */; };
+		B3000000000000000000000E /* multithread.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000E /* multithread.cpp */; };
+		B3000000000000000000000F /* parallel.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000F /* parallel.cpp */; };
+		B30000000000000000000010 /* rand.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000010 /* rand.cpp */; };
+		B30000000000000000000011 /* rand_helpers.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000011 /* rand_helpers.cpp */; };
+		B30000000000000000000012 /* sha2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000012 /* sha2.cpp */; };
+		B30000000000000000000013 /* test.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000013 /* test.cpp */; };
+		B30000000000000000000014 /* threadsafecounter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000014 /* threadsafecounter.cpp */; };
+		B30000000000000000000015 /* threadsafequeue.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000015 /* threadsafequeue.cpp */; };
+		B30000000000000000000016 /* timer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000016 /* timer.cpp */; };
+		B30000000000000000000017 /* files.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000017 /* files.cpp */; };
+		B30000000000000000000018 /* homedata.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000018 /* homedata.cpp */; };
+		B30000000000000000000019 /* loadmodel.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000019 /* loadmodel.cpp */; };
+		B3000000000000000000001A /* numpywrite.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001A /* numpywrite.cpp */; };
+		B3000000000000000000001B /* sgf.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001B /* sgf.cpp */; };
+		B3000000000000000000001C /* trainingwrite.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001C /* trainingwrite.cpp */; };
+		B3000000000000000000001D /* board.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001D /* board.cpp */; };
+		B3000000000000000000001E /* boardhistory.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001E /* boardhistory.cpp */; };
+		B3000000000000000000001F /* graphhash.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001F /* graphhash.cpp */; };
+		B30000000000000000000020 /* rules.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000020 /* rules.cpp */; };
+		B30000000000000000000021 /* debugprint.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000021 /* debugprint.cpp */; };
+		B30000000000000000000022 /* desc.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000022 /* desc.cpp */; };
+		B30000000000000000000023 /* eigenbackend.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000023 /* eigenbackend.cpp */; };
+		B30000000000000000000024 /* modelversion.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000024 /* modelversion.cpp */; };
+		B30000000000000000000025 /* nneval.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000025 /* nneval.cpp */; };
+		B30000000000000000000026 /* nninputs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000026 /* nninputs.cpp */; };
+		B30000000000000000000027 /* sgfmetadata.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000027 /* sgfmetadata.cpp */; };
+		B30000000000000000000028 /* gtpconfig.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000028 /* gtpconfig.cpp */; };
+		B30000000000000000000029 /* play.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000029 /* play.cpp */; };
+		B3000000000000000000002A /* playsettings.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000002A /* playsettings.cpp */; };
+		B3000000000000000000002B /* playutils.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000002B /* playutils.cpp */; };
+		B3000000000000000000002C /* selfplaymanager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000002C /* selfplaymanager.cpp */; };
+		B3000000000000000000002D /* setup.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000002D /* setup.cpp */; };
+		B3000000000000000000002E /* analysisdata.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000002E /* analysisdata.cpp */; };
+		B3000000000000000000002F /* asyncbot.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000002F /* asyncbot.cpp */; };
+		B30000000000000000000030 /* distributiontable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000030 /* distributiontable.cpp */; };
+		B30000000000000000000031 /* evalcache.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000031 /* evalcache.cpp */; };
+		B30000000000000000000032 /* localpattern.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000032 /* localpattern.cpp */; };
+		B30000000000000000000033 /* mutexpool.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000033 /* mutexpool.cpp */; };
+		B30000000000000000000034 /* patternbonustable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000034 /* patternbonustable.cpp */; };
+		B30000000000000000000035 /* reportedsearchvalues.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000035 /* reportedsearchvalues.cpp */; };
+		B30000000000000000000036 /* search.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000036 /* search.cpp */; };
+		B30000000000000000000037 /* searchexplorehelpers.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000037 /* searchexplorehelpers.cpp */; };
+		B30000000000000000000038 /* searchhelpers.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000038 /* searchhelpers.cpp */; };
+		B30000000000000000000039 /* searchmirror.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000039 /* searchmirror.cpp */; };
+		B3000000000000000000003A /* searchmultithreadhelpers.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000003A /* searchmultithreadhelpers.cpp */; };
+		B3000000000000000000003B /* searchnnhelpers.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000003B /* searchnnhelpers.cpp */; };
+		B3000000000000000000003C /* searchnode.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000003C /* searchnode.cpp */; };
+		B3000000000000000000003D /* searchnodetable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000003D /* searchnodetable.cpp */; };
+		B3000000000000000000003E /* searchparams.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000003E /* searchparams.cpp */; };
+		B3000000000000000000003F /* searchprint.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000003F /* searchprint.cpp */; };
+		B30000000000000000000040 /* searchpuct.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000040 /* searchpuct.cpp */; };
+		B30000000000000000000041 /* searchresults.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000041 /* searchresults.cpp */; };
+		B30000000000000000000042 /* searchtimehelpers.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000042 /* searchtimehelpers.cpp */; };
+		B30000000000000000000043 /* searchupdatehelpers.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000043 /* searchupdatehelpers.cpp */; };
+		B30000000000000000000044 /* subtreevaluebiastable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000044 /* subtreevaluebiastable.cpp */; };
+		B30000000000000000000045 /* timecontrols.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000045 /* timecontrols.cpp */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B10000000000000000000011 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000009 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B10000000000000000000004;
+			remoteInfo = KataGoEngine;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		A10000000000000000000008 /* GoBeginner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GoBeginner.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B10000000000000000000008 /* libKataGoEngine.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libKataGoEngine.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		B20000000000000000000000 /* KataGoBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = KataGoBridge.h; path = "ThirdParty/katago-bridge/KataGoBridge.h"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000001 /* KataGoBridge.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "KataGoBridge.cpp"; path = "ThirdParty/katago-bridge/KataGoBridge.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000002 /* base64.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "base64.cpp"; path = "ThirdParty/katago/core/base64.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000003 /* bsearch.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "bsearch.cpp"; path = "ThirdParty/katago/core/bsearch.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000004 /* config_parser.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "config_parser.cpp"; path = "ThirdParty/katago/core/config_parser.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000005 /* datetime.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "datetime.cpp"; path = "ThirdParty/katago/core/datetime.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000006 /* elo.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "elo.cpp"; path = "ThirdParty/katago/core/elo.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000007 /* fancymath.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "fancymath.cpp"; path = "ThirdParty/katago/core/fancymath.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000008 /* fileutils.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "fileutils.cpp"; path = "ThirdParty/katago/core/fileutils.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000009 /* global.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "global.cpp"; path = "ThirdParty/katago/core/global.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000000A /* hash.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "hash.cpp"; path = "ThirdParty/katago/core/hash.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000000B /* logger.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "logger.cpp"; path = "ThirdParty/katago/core/logger.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000000C /* makedir.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "makedir.cpp"; path = "ThirdParty/katago/core/makedir.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000000D /* md5.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "md5.cpp"; path = "ThirdParty/katago/core/md5.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000000E /* multithread.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "multithread.cpp"; path = "ThirdParty/katago/core/multithread.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000000F /* parallel.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "parallel.cpp"; path = "ThirdParty/katago/core/parallel.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000010 /* rand.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "rand.cpp"; path = "ThirdParty/katago/core/rand.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000011 /* rand_helpers.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "rand_helpers.cpp"; path = "ThirdParty/katago/core/rand_helpers.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000012 /* sha2.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "sha2.cpp"; path = "ThirdParty/katago/core/sha2.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000013 /* test.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "test.cpp"; path = "ThirdParty/katago/core/test.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000014 /* threadsafecounter.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "threadsafecounter.cpp"; path = "ThirdParty/katago/core/threadsafecounter.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000015 /* threadsafequeue.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "threadsafequeue.cpp"; path = "ThirdParty/katago/core/threadsafequeue.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000016 /* timer.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "timer.cpp"; path = "ThirdParty/katago/core/timer.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000017 /* files.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "files.cpp"; path = "ThirdParty/katago/dataio/files.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000018 /* homedata.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "homedata.cpp"; path = "ThirdParty/katago/dataio/homedata.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000019 /* loadmodel.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "loadmodel.cpp"; path = "ThirdParty/katago/dataio/loadmodel.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000001A /* numpywrite.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "numpywrite.cpp"; path = "ThirdParty/katago/dataio/numpywrite.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000001B /* sgf.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "sgf.cpp"; path = "ThirdParty/katago/dataio/sgf.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000001C /* trainingwrite.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "trainingwrite.cpp"; path = "ThirdParty/katago/dataio/trainingwrite.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000001D /* board.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "board.cpp"; path = "ThirdParty/katago/game/board.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000001E /* boardhistory.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "boardhistory.cpp"; path = "ThirdParty/katago/game/boardhistory.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000001F /* graphhash.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "graphhash.cpp"; path = "ThirdParty/katago/game/graphhash.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000020 /* rules.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "rules.cpp"; path = "ThirdParty/katago/game/rules.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000021 /* debugprint.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "debugprint.cpp"; path = "ThirdParty/katago/neuralnet/debugprint.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000022 /* desc.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "desc.cpp"; path = "ThirdParty/katago/neuralnet/desc.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000023 /* eigenbackend.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "eigenbackend.cpp"; path = "ThirdParty/katago/neuralnet/eigenbackend.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000024 /* modelversion.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "modelversion.cpp"; path = "ThirdParty/katago/neuralnet/modelversion.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000025 /* nneval.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "nneval.cpp"; path = "ThirdParty/katago/neuralnet/nneval.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000026 /* nninputs.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "nninputs.cpp"; path = "ThirdParty/katago/neuralnet/nninputs.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000027 /* sgfmetadata.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "sgfmetadata.cpp"; path = "ThirdParty/katago/neuralnet/sgfmetadata.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000028 /* gtpconfig.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "gtpconfig.cpp"; path = "ThirdParty/katago/program/gtpconfig.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000029 /* play.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "play.cpp"; path = "ThirdParty/katago/program/play.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000002A /* playsettings.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "playsettings.cpp"; path = "ThirdParty/katago/program/playsettings.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000002B /* playutils.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "playutils.cpp"; path = "ThirdParty/katago/program/playutils.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000002C /* selfplaymanager.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "selfplaymanager.cpp"; path = "ThirdParty/katago/program/selfplaymanager.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000002D /* setup.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "setup.cpp"; path = "ThirdParty/katago/program/setup.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000002E /* analysisdata.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "analysisdata.cpp"; path = "ThirdParty/katago/search/analysisdata.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000002F /* asyncbot.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "asyncbot.cpp"; path = "ThirdParty/katago/search/asyncbot.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000030 /* distributiontable.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "distributiontable.cpp"; path = "ThirdParty/katago/search/distributiontable.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000031 /* evalcache.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "evalcache.cpp"; path = "ThirdParty/katago/search/evalcache.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000032 /* localpattern.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "localpattern.cpp"; path = "ThirdParty/katago/search/localpattern.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000033 /* mutexpool.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "mutexpool.cpp"; path = "ThirdParty/katago/search/mutexpool.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000034 /* patternbonustable.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "patternbonustable.cpp"; path = "ThirdParty/katago/search/patternbonustable.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000035 /* reportedsearchvalues.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "reportedsearchvalues.cpp"; path = "ThirdParty/katago/search/reportedsearchvalues.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000036 /* search.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "search.cpp"; path = "ThirdParty/katago/search/search.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000037 /* searchexplorehelpers.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "searchexplorehelpers.cpp"; path = "ThirdParty/katago/search/searchexplorehelpers.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000038 /* searchhelpers.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "searchhelpers.cpp"; path = "ThirdParty/katago/search/searchhelpers.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000039 /* searchmirror.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "searchmirror.cpp"; path = "ThirdParty/katago/search/searchmirror.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000003A /* searchmultithreadhelpers.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "searchmultithreadhelpers.cpp"; path = "ThirdParty/katago/search/searchmultithreadhelpers.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000003B /* searchnnhelpers.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "searchnnhelpers.cpp"; path = "ThirdParty/katago/search/searchnnhelpers.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000003C /* searchnode.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "searchnode.cpp"; path = "ThirdParty/katago/search/searchnode.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000003D /* searchnodetable.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "searchnodetable.cpp"; path = "ThirdParty/katago/search/searchnodetable.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000003E /* searchparams.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "searchparams.cpp"; path = "ThirdParty/katago/search/searchparams.cpp"; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000003F /* searchprint.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "searchprint.cpp"; path = "ThirdParty/katago/search/searchprint.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000040 /* searchpuct.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "searchpuct.cpp"; path = "ThirdParty/katago/search/searchpuct.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000041 /* searchresults.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "searchresults.cpp"; path = "ThirdParty/katago/search/searchresults.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000042 /* searchtimehelpers.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "searchtimehelpers.cpp"; path = "ThirdParty/katago/search/searchtimehelpers.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000043 /* searchupdatehelpers.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "searchupdatehelpers.cpp"; path = "ThirdParty/katago/search/searchupdatehelpers.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000044 /* subtreevaluebiastable.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "subtreevaluebiastable.cpp"; path = "ThirdParty/katago/search/subtreevaluebiastable.cpp"; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000045 /* timecontrols.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = "timecontrols.cpp"; path = "ThirdParty/katago/search/timecontrols.cpp"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -23,6 +177,14 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B10000000000000000000013 /* libKataGoEngine.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B10000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -33,6 +195,7 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000001 /* GoBeginner */,
+				B10000000000000000000001 /* KataGoEngine */,
 				A1000000000000000000000C /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,8 +204,86 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000008 /* GoBeginner.app */,
+				B10000000000000000000008 /* libKataGoEngine.a */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000001 /* KataGoEngine */ = {
+			isa = PBXGroup;
+			children = (
+				B20000000000000000000000 /* KataGoBridge.h */,
+				B20000000000000000000001 /* KataGoBridge.cpp */,
+				B20000000000000000000002 /* base64.cpp */,
+				B20000000000000000000003 /* bsearch.cpp */,
+				B20000000000000000000004 /* config_parser.cpp */,
+				B20000000000000000000005 /* datetime.cpp */,
+				B20000000000000000000006 /* elo.cpp */,
+				B20000000000000000000007 /* fancymath.cpp */,
+				B20000000000000000000008 /* fileutils.cpp */,
+				B20000000000000000000009 /* global.cpp */,
+				B2000000000000000000000A /* hash.cpp */,
+				B2000000000000000000000B /* logger.cpp */,
+				B2000000000000000000000C /* makedir.cpp */,
+				B2000000000000000000000D /* md5.cpp */,
+				B2000000000000000000000E /* multithread.cpp */,
+				B2000000000000000000000F /* parallel.cpp */,
+				B20000000000000000000010 /* rand.cpp */,
+				B20000000000000000000011 /* rand_helpers.cpp */,
+				B20000000000000000000012 /* sha2.cpp */,
+				B20000000000000000000013 /* test.cpp */,
+				B20000000000000000000014 /* threadsafecounter.cpp */,
+				B20000000000000000000015 /* threadsafequeue.cpp */,
+				B20000000000000000000016 /* timer.cpp */,
+				B20000000000000000000017 /* files.cpp */,
+				B20000000000000000000018 /* homedata.cpp */,
+				B20000000000000000000019 /* loadmodel.cpp */,
+				B2000000000000000000001A /* numpywrite.cpp */,
+				B2000000000000000000001B /* sgf.cpp */,
+				B2000000000000000000001C /* trainingwrite.cpp */,
+				B2000000000000000000001D /* board.cpp */,
+				B2000000000000000000001E /* boardhistory.cpp */,
+				B2000000000000000000001F /* graphhash.cpp */,
+				B20000000000000000000020 /* rules.cpp */,
+				B20000000000000000000021 /* debugprint.cpp */,
+				B20000000000000000000022 /* desc.cpp */,
+				B20000000000000000000023 /* eigenbackend.cpp */,
+				B20000000000000000000024 /* modelversion.cpp */,
+				B20000000000000000000025 /* nneval.cpp */,
+				B20000000000000000000026 /* nninputs.cpp */,
+				B20000000000000000000027 /* sgfmetadata.cpp */,
+				B20000000000000000000028 /* gtpconfig.cpp */,
+				B20000000000000000000029 /* play.cpp */,
+				B2000000000000000000002A /* playsettings.cpp */,
+				B2000000000000000000002B /* playutils.cpp */,
+				B2000000000000000000002C /* selfplaymanager.cpp */,
+				B2000000000000000000002D /* setup.cpp */,
+				B2000000000000000000002E /* analysisdata.cpp */,
+				B2000000000000000000002F /* asyncbot.cpp */,
+				B20000000000000000000030 /* distributiontable.cpp */,
+				B20000000000000000000031 /* evalcache.cpp */,
+				B20000000000000000000032 /* localpattern.cpp */,
+				B20000000000000000000033 /* mutexpool.cpp */,
+				B20000000000000000000034 /* patternbonustable.cpp */,
+				B20000000000000000000035 /* reportedsearchvalues.cpp */,
+				B20000000000000000000036 /* search.cpp */,
+				B20000000000000000000037 /* searchexplorehelpers.cpp */,
+				B20000000000000000000038 /* searchhelpers.cpp */,
+				B20000000000000000000039 /* searchmirror.cpp */,
+				B2000000000000000000003A /* searchmultithreadhelpers.cpp */,
+				B2000000000000000000003B /* searchnnhelpers.cpp */,
+				B2000000000000000000003C /* searchnode.cpp */,
+				B2000000000000000000003D /* searchnodetable.cpp */,
+				B2000000000000000000003E /* searchparams.cpp */,
+				B2000000000000000000003F /* searchprint.cpp */,
+				B20000000000000000000040 /* searchpuct.cpp */,
+				B20000000000000000000041 /* searchresults.cpp */,
+				B20000000000000000000042 /* searchtimehelpers.cpp */,
+				B20000000000000000000043 /* searchupdatehelpers.cpp */,
+				B20000000000000000000044 /* subtreevaluebiastable.cpp */,
+				B20000000000000000000045 /* timecontrols.cpp */,
+			);
+			name = KataGoEngine;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -59,6 +300,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				B10000000000000000000012 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A10000000000000000000001 /* GoBeginner */,
@@ -69,6 +311,24 @@
 			productName = GoBeginner;
 			productReference = A10000000000000000000008 /* GoBeginner.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B10000000000000000000004 /* KataGoEngine */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B10000000000000000000005 /* Build configuration list for PBXNativeTarget "KataGoEngine" */;
+			buildPhases = (
+				B10000000000000000000006 /* Sources */,
+				B10000000000000000000002 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KataGoEngine;
+			packageProductDependencies = (
+			);
+			productName = KataGoEngine;
+			productReference = B10000000000000000000008 /* libKataGoEngine.a */;
+			productType = "com.apple.product-type.library.static";
 		};
 /* End PBXNativeTarget section */
 
@@ -81,6 +341,9 @@
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
 					A10000000000000000000004 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					B10000000000000000000004 = {
 						CreatedOnToolsVersion = 27.0;
 					};
 				};
@@ -100,6 +363,7 @@
 			projectRoot = "";
 			targets = (
 				A10000000000000000000004 /* GoBeginner */,
+				B10000000000000000000004 /* KataGoEngine */,
 			);
 		};
 /* End PBXProject section */
@@ -122,7 +386,91 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B10000000000000000000006 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B30000000000000000000001 /* KataGoBridge.cpp in Sources */,
+				B30000000000000000000002 /* base64.cpp in Sources */,
+				B30000000000000000000003 /* bsearch.cpp in Sources */,
+				B30000000000000000000004 /* config_parser.cpp in Sources */,
+				B30000000000000000000005 /* datetime.cpp in Sources */,
+				B30000000000000000000006 /* elo.cpp in Sources */,
+				B30000000000000000000007 /* fancymath.cpp in Sources */,
+				B30000000000000000000008 /* fileutils.cpp in Sources */,
+				B30000000000000000000009 /* global.cpp in Sources */,
+				B3000000000000000000000A /* hash.cpp in Sources */,
+				B3000000000000000000000B /* logger.cpp in Sources */,
+				B3000000000000000000000C /* makedir.cpp in Sources */,
+				B3000000000000000000000D /* md5.cpp in Sources */,
+				B3000000000000000000000E /* multithread.cpp in Sources */,
+				B3000000000000000000000F /* parallel.cpp in Sources */,
+				B30000000000000000000010 /* rand.cpp in Sources */,
+				B30000000000000000000011 /* rand_helpers.cpp in Sources */,
+				B30000000000000000000012 /* sha2.cpp in Sources */,
+				B30000000000000000000013 /* test.cpp in Sources */,
+				B30000000000000000000014 /* threadsafecounter.cpp in Sources */,
+				B30000000000000000000015 /* threadsafequeue.cpp in Sources */,
+				B30000000000000000000016 /* timer.cpp in Sources */,
+				B30000000000000000000017 /* files.cpp in Sources */,
+				B30000000000000000000018 /* homedata.cpp in Sources */,
+				B30000000000000000000019 /* loadmodel.cpp in Sources */,
+				B3000000000000000000001A /* numpywrite.cpp in Sources */,
+				B3000000000000000000001B /* sgf.cpp in Sources */,
+				B3000000000000000000001C /* trainingwrite.cpp in Sources */,
+				B3000000000000000000001D /* board.cpp in Sources */,
+				B3000000000000000000001E /* boardhistory.cpp in Sources */,
+				B3000000000000000000001F /* graphhash.cpp in Sources */,
+				B30000000000000000000020 /* rules.cpp in Sources */,
+				B30000000000000000000021 /* debugprint.cpp in Sources */,
+				B30000000000000000000022 /* desc.cpp in Sources */,
+				B30000000000000000000023 /* eigenbackend.cpp in Sources */,
+				B30000000000000000000024 /* modelversion.cpp in Sources */,
+				B30000000000000000000025 /* nneval.cpp in Sources */,
+				B30000000000000000000026 /* nninputs.cpp in Sources */,
+				B30000000000000000000027 /* sgfmetadata.cpp in Sources */,
+				B30000000000000000000028 /* gtpconfig.cpp in Sources */,
+				B30000000000000000000029 /* play.cpp in Sources */,
+				B3000000000000000000002A /* playsettings.cpp in Sources */,
+				B3000000000000000000002B /* playutils.cpp in Sources */,
+				B3000000000000000000002C /* selfplaymanager.cpp in Sources */,
+				B3000000000000000000002D /* setup.cpp in Sources */,
+				B3000000000000000000002E /* analysisdata.cpp in Sources */,
+				B3000000000000000000002F /* asyncbot.cpp in Sources */,
+				B30000000000000000000030 /* distributiontable.cpp in Sources */,
+				B30000000000000000000031 /* evalcache.cpp in Sources */,
+				B30000000000000000000032 /* localpattern.cpp in Sources */,
+				B30000000000000000000033 /* mutexpool.cpp in Sources */,
+				B30000000000000000000034 /* patternbonustable.cpp in Sources */,
+				B30000000000000000000035 /* reportedsearchvalues.cpp in Sources */,
+				B30000000000000000000036 /* search.cpp in Sources */,
+				B30000000000000000000037 /* searchexplorehelpers.cpp in Sources */,
+				B30000000000000000000038 /* searchhelpers.cpp in Sources */,
+				B30000000000000000000039 /* searchmirror.cpp in Sources */,
+				B3000000000000000000003A /* searchmultithreadhelpers.cpp in Sources */,
+				B3000000000000000000003B /* searchnnhelpers.cpp in Sources */,
+				B3000000000000000000003C /* searchnode.cpp in Sources */,
+				B3000000000000000000003D /* searchnodetable.cpp in Sources */,
+				B3000000000000000000003E /* searchparams.cpp in Sources */,
+				B3000000000000000000003F /* searchprint.cpp in Sources */,
+				B30000000000000000000040 /* searchpuct.cpp in Sources */,
+				B30000000000000000000041 /* searchresults.cpp in Sources */,
+				B30000000000000000000042 /* searchtimehelpers.cpp in Sources */,
+				B30000000000000000000043 /* searchupdatehelpers.cpp in Sources */,
+				B30000000000000000000044 /* subtreevaluebiastable.cpp in Sources */,
+				B30000000000000000000045 /* timecontrols.cpp in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B10000000000000000000012 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B10000000000000000000004 /* KataGoEngine */;
+			targetProxy = B10000000000000000000011 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		A1000000000000000000000D /* Debug */ = {
@@ -166,6 +514,10 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/ThirdParty/katago-bridge",
+				);
 				INFOPLIST_KEY_CFBundleDisplayName = Go;
 				INFOPLIST_KEY_LSRequiresIPhoneOS = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -177,12 +529,18 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lz",
+					"-lc++",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = local.liams.go.beginner;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "GoBeginner/GoBeginner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -195,6 +553,10 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/ThirdParty/katago-bridge",
+				);
 				INFOPLIST_KEY_CFBundleDisplayName = Go;
 				INFOPLIST_KEY_LSRequiresIPhoneOS = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -206,14 +568,90 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lz",
+					"-lc++",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = local.liams.go.beginner;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "GoBeginner/GoBeginner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		B1000000000000000000000F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
+				CLANG_CXX_LIBRARY = "libc++";
+				GCC_OPTIMIZATION_LEVEL = 3;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"USE_EIGEN_BACKEND=1",
+					"NO_GIT_REVISION=1",
+					"NDEBUG=1",
+				);
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/ThirdParty/katago",
+					"$(SRCROOT)/ThirdParty/katago/external",
+					"$(SRCROOT)/ThirdParty/katago/external/filesystem-1.5.8/include",
+					"$(SRCROOT)/ThirdParty/katago/external/nlohmann_json",
+					"$(SRCROOT)/ThirdParty/eigen",
+					"$(SRCROOT)/ThirdParty/katago-bridge",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				WARNING_CFLAGS = (
+					"-Wno-unknown-warning-option",
+					"-Wno-deprecated-literal-operator",
+					"-Wno-cast-align",
+					"-Wno-shorten-64-to-32",
+				);
+			};
+			name = Debug;
+		};
+		B10000000000000000000010 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
+				CLANG_CXX_LIBRARY = "libc++";
+				GCC_OPTIMIZATION_LEVEL = 3;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"USE_EIGEN_BACKEND=1",
+					"NO_GIT_REVISION=1",
+					"NDEBUG=1",
+				);
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/ThirdParty/katago",
+					"$(SRCROOT)/ThirdParty/katago/external",
+					"$(SRCROOT)/ThirdParty/katago/external/filesystem-1.5.8/include",
+					"$(SRCROOT)/ThirdParty/katago/external/nlohmann_json",
+					"$(SRCROOT)/ThirdParty/eigen",
+					"$(SRCROOT)/ThirdParty/katago-bridge",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				WARNING_CFLAGS = (
+					"-Wno-unknown-warning-option",
+					"-Wno-deprecated-literal-operator",
+					"-Wno-cast-align",
+					"-Wno-shorten-64-to-32",
+				);
 			};
 			name = Release;
 		};
@@ -234,6 +672,15 @@
 			buildConfigurations = (
 				A1000000000000000000000D /* Debug */,
 				A1000000000000000000000E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B10000000000000000000005 /* Build configuration list for PBXNativeTarget "KataGoEngine" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B1000000000000000000000F /* Debug */,
+				B10000000000000000000010 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
