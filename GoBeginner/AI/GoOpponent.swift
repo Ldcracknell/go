@@ -9,32 +9,30 @@ protocol GoOpponent {
 }
 
 enum OpponentLevel: String, CaseIterable, Identifiable {
-    case beginner
-    case easy
-    case medium
-    case strong
+    case kyu12
 
     var id: String { rawValue }
 
     var displayName: String {
         switch self {
-        case .beginner: return "25k"
-        case .easy: return "20k"
-        case .medium: return "15k"
-        case .strong: return "12k"
+        case .kyu12: return "12k"
         }
     }
 
     func makeOpponent() -> GoOpponent {
         switch self {
-        case .beginner:
-            return BeginnerOpponent()
-        case .easy:
-            return HeuristicOpponent(level: .easy)
-        case .medium:
-            return HeuristicOpponent(level: .medium)
-        case .strong:
+        case .kyu12:
             return HeuristicOpponent(level: .strong)
+        }
+    }
+
+    /// Restores a saved menu rank. Removed ranks fall back to 12k.
+    static func restored(from stored: String?) -> OpponentLevel {
+        switch stored {
+        case "12k", "kyu12", "strong":
+            return .kyu12
+        default:
+            return .kyu12
         }
     }
 }
@@ -47,4 +45,26 @@ enum PlayMode: Equatable {
 struct GameSetup: Equatable {
     var size: Int
     var mode: PlayMode
+}
+
+enum MenuMemory {
+    static let modeKey = "menu.mode"
+    static let levelKey = "menu.level"
+    static let sizeKey = "menu.boardSize"
+
+    static func load() -> (twoPlayers: Bool, level: OpponentLevel, boardSize: Int) {
+        let defaults = UserDefaults.standard
+        let twoPlayers = defaults.string(forKey: modeKey) == "twoPlayers"
+        let level = OpponentLevel.restored(from: defaults.string(forKey: levelKey))
+        let storedSize = defaults.integer(forKey: sizeKey)
+        let boardSize = storedSize == 19 ? 19 : 9
+        return (twoPlayers, level, boardSize)
+    }
+
+    static func save(twoPlayers: Bool, level: OpponentLevel, boardSize: Int) {
+        let defaults = UserDefaults.standard
+        defaults.set(twoPlayers ? "twoPlayers" : "ai", forKey: modeKey)
+        defaults.set(level.displayName, forKey: levelKey)
+        defaults.set(boardSize == 19 ? 19 : 9, forKey: sizeKey)
+    }
 }

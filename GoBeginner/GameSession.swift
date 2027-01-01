@@ -5,7 +5,6 @@ final class GameSession: ObservableObject {
     @Published private(set) var game: GoGame
     @Published private(set) var status: String
     @Published private(set) var aiThinking = false
-    @Published var lastError: String?
 
     let setup: GameSetup
     private let opponent: GoOpponent?
@@ -48,19 +47,17 @@ final class GameSession: ObservableObject {
         guard canHumanMove else { return }
         switch game.play(point) {
         case .success:
-            lastError = nil
             publishGame()
             refreshStatus()
             scheduleAIIfNeeded()
-        case .failure(let error):
-            lastError = error.rawValue
+        case .failure:
+            break
         }
     }
 
     func pass() {
         guard canHumanMove else { return }
         game.pass()
-        lastError = nil
         publishGame()
         refreshStatus()
         scheduleAIIfNeeded()

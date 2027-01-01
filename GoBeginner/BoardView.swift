@@ -9,10 +9,10 @@ struct BoardView: View {
     var body: some View {
         GeometryReader { geo in
             let side = min(geo.size.width, geo.size.height)
-            // Margin is wide enough that edge stones stay fully on the board.
-            let inset = side / CGFloat(board.size + 1)
-            let grid = side - inset * 2
-            let step = grid / CGFloat(board.size - 1)
+            // Half-step margin keeps edge stones fully on the board and uses the rest of the square.
+            let step = side / CGFloat(board.size)
+            let inset = step / 2
+            let grid = step * CGFloat(board.size - 1)
 
             ZStack {
                 Color(.sRGB, red: 125 / 255, green: 59 / 255, blue: 41 / 255, opacity: 1)
@@ -32,7 +32,7 @@ struct BoardView: View {
                             x: inset + CGFloat(star.x) * step,
                             y: inset + CGFloat(star.y) * step
                         )
-                        let r: CGFloat = board.size == 9 ? 2.5 : 2
+                        let r: CGFloat = board.size == 9 ? 3.5 : 3
                         context.fill(
                             Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2)),
                             with: .color(Color(white: 0.82))

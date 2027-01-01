@@ -103,9 +103,6 @@ struct RulesTests {
         // AI returns a legal move on empty boards.
         do {
             let bots: [GoOpponent] = [
-                BeginnerOpponent(),
-                HeuristicOpponent(level: .easy),
-                HeuristicOpponent(level: .medium),
                 HeuristicOpponent(level: .strong)
             ]
             for bot in bots {
@@ -129,9 +126,6 @@ struct RulesTests {
         // AI can finish a short random 9x9 playout without illegal moves.
         do {
             let bots: [GoOpponent] = [
-                BeginnerOpponent(),
-                HeuristicOpponent(level: .easy),
-                HeuristicOpponent(level: .medium),
                 HeuristicOpponent(level: .strong)
             ]
             for bot in bots {
@@ -165,10 +159,9 @@ struct RulesTests {
             }
         }
 
-        // Medium and Strong take a hanging stone.
+        // 12k takes a hanging stone.
         do {
             let bots: [GoOpponent] = [
-                HeuristicOpponent(level: .medium),
                 HeuristicOpponent(level: .strong)
             ]
             for bot in bots {
@@ -199,11 +192,11 @@ struct RulesTests {
             let elapsed = Date().timeIntervalSince(started)
             switch move {
             case .play(let point):
-                check("strong 19x19 reply legal", game.isLegal(point))
+                check("12k 19x19 reply legal", game.isLegal(point))
             case .pass, .resign:
-                check("strong 19x19 reply legal", false)
+                check("12k 19x19 reply legal", false)
             }
-            check("strong 19x19 reply under 2s (\(String(format: "%.2f", elapsed))s)", elapsed < 2)
+            check("12k 19x19 reply under 2s (\(String(format: "%.2f", elapsed))s)", elapsed < 2)
         }
 
         if failures > 0 {

@@ -22,9 +22,17 @@ struct ContentView: View {
 struct SetupView: View {
     let onStart: (GameSetup) -> Void
 
-    @State private var twoPlayers = false
-    @State private var level: OpponentLevel = .beginner
-    @State private var boardSize = 9
+    @State private var twoPlayers: Bool
+    @State private var level: OpponentLevel
+    @State private var boardSize: Int
+
+    init(onStart: @escaping (GameSetup) -> Void) {
+        self.onStart = onStart
+        let saved = MenuMemory.load()
+        _twoPlayers = State(initialValue: saved.twoPlayers)
+        _level = State(initialValue: saved.level)
+        _boardSize = State(initialValue: saved.boardSize)
+    }
 
     private let boardBrown = Color(.sRGB, red: 125 / 255, green: 59 / 255, blue: 41 / 255, opacity: 1)
 
@@ -37,25 +45,18 @@ struct SetupView: View {
                 HStack(spacing: 10) {
                     choiceButton("Against AI", selected: !twoPlayers, id: "mode-ai") {
                         twoPlayers = false
+                        remember()
                     }
                     choiceButton("Two players", selected: twoPlayers, id: "mode-two") {
                         twoPlayers = true
+                        remember()
                     }
                 }
             }
 
             if !twoPlayers {
                 menuSection("Difficulty") {
-                    VStack(spacing: 10) {
-                        HStack(spacing: 10) {
-                            levelButton(.beginner)
-                            levelButton(.easy)
-                        }
-                        HStack(spacing: 10) {
-                            levelButton(.medium)
-                            levelButton(.strong)
-                        }
-                    }
+                    levelButton(.kyu12)
                 }
             }
 
@@ -63,9 +64,11 @@ struct SetupView: View {
                 HStack(spacing: 10) {
                     choiceButton("9x9", selected: boardSize == 9, id: "choose-9") {
                         boardSize = 9
+                        remember()
                     }
                     choiceButton("19x19", selected: boardSize == 19, id: "choose-19") {
                         boardSize = 19
+                        remember()
                     }
                 }
             }
@@ -102,9 +105,14 @@ struct SetupView: View {
     }
 
     private func levelButton(_ option: OpponentLevel) -> some View {
-        choiceButton(option.displayName, selected: level == option, id: "level-\(option.rawValue)") {
+        choiceButton(option.displayName, selected: level == option, id: "level-\(option.displayName)") {
             level = option
+            remember()
         }
+    }
+
+    private func remember() {
+        MenuMemory.save(twoPlayers: twoPlayers, level: level, boardSize: boardSize)
     }
 
     private func choiceButton(_ title: String, selected: Bool, id: String, action: @escaping () -> Void) -> some View {
@@ -127,6 +135,7 @@ struct SetupView: View {
     }
 
     private func start() {
+        remember()
         if twoPlayers {
             onStart(GameSetup(size: boardSize, mode: .twoPlayers))
         } else {
@@ -150,9 +159,6 @@ struct GameView: View {
             Text(session.status)
                 .accessibilityIdentifier("status")
                 .fixedSize(horizontal: false, vertical: true)
-            if let lastError = session.lastError {
-                Text(lastError)
-            }
             Text("Captures  Black \(session.game.capturedByBlack)  White \(session.game.capturedByWhite)")
 
             BoardView(
@@ -173,7 +179,8 @@ struct GameView: View {
             .frame(maxWidth: .infinity)
             Spacer(minLength: 0)
         }
-        .padding()
+        .padding(.horizontal, 4)
+        .padding(.vertical, 8)
         .background(Color.black)
         .foregroundStyle(.white)
     }
