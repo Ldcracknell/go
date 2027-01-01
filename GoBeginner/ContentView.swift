@@ -398,14 +398,14 @@ struct GameView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(session.title)
-            Text(session.status)
+            Text(session.displayStatus)
                 .accessibilityIdentifier("status")
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Captures  Black \(session.game.capturedByBlack)  White \(session.game.capturedByWhite)")
+            Text("Captures  Black \(session.displayedCapturedByBlack)  White \(session.displayedCapturedByWhite)")
 
             BoardView(
                 board: session.board,
-                lastPoint: session.game.lastPoint,
+                lastPoint: session.displayedLastPoint,
                 enabled: session.canHumanMove,
                 onTap: { session.tap($0) }
             )
@@ -414,6 +414,32 @@ struct GameView: View {
                 Button("Pass") { session.pass() }
                     .disabled(!session.canHumanMove)
                     .accessibilityIdentifier("pass")
+                Spacer()
+                HStack(spacing: 8) {
+                    Button {
+                        session.stepBack()
+                    } label: {
+                        Image(systemName: "chevron.left")
+                            .font(.body.weight(.semibold))
+                            .frame(width: 40, height: 36)
+                            .contentShape(Rectangle())
+                    }
+                    .disabled(!session.canStepBack)
+                    .accessibilityLabel("Previous move")
+                    .accessibilityIdentifier("history-back")
+
+                    Button {
+                        session.stepForward()
+                    } label: {
+                        Image(systemName: "chevron.right")
+                            .font(.body.weight(.semibold))
+                            .frame(width: 40, height: 36)
+                            .contentShape(Rectangle())
+                    }
+                    .disabled(!session.canStepForward)
+                    .accessibilityLabel("Next move")
+                    .accessibilityIdentifier("history-forward")
+                }
                 Spacer()
                 Button("New game") {
                     session.cancelAI()

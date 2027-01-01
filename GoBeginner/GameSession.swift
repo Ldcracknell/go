@@ -5,6 +5,7 @@ final class GameSession: ObservableObject {
     @Published private(set) var game: GoGame
     @Published private(set) var status: String
     @Published private(set) var aiThinking = false
+    @Published private(set) var viewedMoveIndex: Int?
 
     let setup: GameSetup
     private let opponent: GoOpponent?
@@ -35,8 +36,48 @@ final class GameSession: ObservableObject {
         cancelAI()
     }
 
-    var board: GoBoard { game.board }
+    var latestMoveIndex: Int {
+        max(0, game.snapshots.count - 1)
+    }
+
+    var displayedMoveIndex: Int {
+        if let viewedMoveIndex {
+            return min(max(0, viewedMoveIndex), latestMoveIndex)
+        }
+        return latestMoveIndex
+    }
+
+    var isViewingHistory: Bool {
+        viewedMoveIndex != nil && displayedMoveIndex < latestMoveIndex
+    }
+
+    var canStepBack: Bool {
+        displayedMoveIndex > 0
+    }
+
+    var canStepForward: Bool {
+        isViewingHistory
+    }
+
+    var displayedSnapshot: BoardSnapshot {
+        game.snapshots[displayedMoveIndex]
+    }
+
+    var board: GoBoard { displayedSnapshot.board }
+    var displayedLastPoint: Point? { displayedSnapshot.lastPoint }
+    var displayedCapturedByBlack: Int { displayedSnapshot.capturedByBlack }
+    var displayedCapturedByWhite: Int { displayedSnapshot.capturedByWhite }
     var size: Int { game.size }
+
+    var displayStatus: String {
+        guard isViewingHistory else { return status }
+        let snapshot = displayedSnapshot
+        var text = "Move \(displayedMoveIndex) of \(latestMoveIndex)"
+        if snapshot.lastMove == .pass, let color = snapshot.lastMoveColor {
+            text += "  \(color.name) passed"
+        }
+        return text
+    }
 
     var title: String {
         switch setup.mode {
@@ -48,12 +89,28 @@ final class GameSession: ObservableObject {
     }
 
     var canHumanMove: Bool {
-        guard !game.isOver, !aiThinking else { return false }
+        guard !isViewingHistory, !game.isOver, !aiThinking else { return false }
         switch setup.mode {
         case .twoPlayers:
             return true
         case .ai:
             return game.toPlay == .black
+        }
+    }
+
+    func stepBack() {
+        let current = displayedMoveIndex
+        guard current > 0 else { return }
+        viewedMoveIndex = current - 1
+    }
+
+    func stepForward() {
+        guard let current = viewedMoveIndex else { return }
+        let next = current + 1
+        if next >= latestMoveIndex {
+            viewedMoveIndex = nil
+        } else {
+            viewedMoveIndex = next
         }
     }
 
@@ -67,6 +124,7 @@ final class GameSession: ObservableObject {
         guard canHumanMove else { return }
         switch game.play(point) {
         case .success:
+            viewedMoveIndex = nil
             publishGame()
             refreshStatus()
             scheduleAIIfNeeded()
@@ -78,6 +136,7 @@ final class GameSession: ObservableObject {
     func pass() {
         guard canHumanMove else { return }
         game.pass()
+        viewedMoveIndex = nil
         publishGame()
         refreshStatus()
         scheduleAIIfNeeded()
@@ -116,6 +175,7 @@ final class GameSession: ObservableObject {
         case .resign:
             game.resign()
         }
+        viewedMoveIndex = nil
     }
 
     private func publishGame() {

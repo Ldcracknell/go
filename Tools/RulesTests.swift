@@ -80,6 +80,78 @@ struct RulesTests {
             check("score exists", game.score != nil)
         }
 
+        // Move history snapshots and GameSession back/forward review.
+        do {
+            let session = GameSession(setup: GameSetup(size: 9, mode: .twoPlayers))
+            check("initial cannot step back", !session.canStepBack)
+            check("initial cannot step forward", !session.canStepForward)
+            check("initial can move", session.canHumanMove)
+
+            // Play a ko sequence so we can verify ko, captures, and turn order survive stepping.
+            session.tap(Point(x: 1, y: 2)) // 1: B
+            session.tap(Point(x: 2, y: 2)) // 2: W
+            session.tap(Point(x: 2, y: 1)) // 3: B
+            session.tap(Point(x: 3, y: 1)) // 4: W
+            session.tap(Point(x: 2, y: 3)) // 5: B
+            session.tap(Point(x: 3, y: 3)) // 6: W
+            session.tap(Point(x: 8, y: 0)) // 7: B
+            session.tap(Point(x: 4, y: 2)) // 8: W
+            session.tap(Point(x: 3, y: 2)) // 9: B captures W at (2,2)
+
+            check("latest move index is 9", session.latestMoveIndex == 9)
+            check("at latest can step back", session.canStepBack)
+            check("at latest cannot step forward", !session.canStepForward)
+            check("live black captures is 1", session.displayedCapturedByBlack == 1)
+            check("live white to play", session.game.toPlay == .white)
+
+            // Step back one move (before capture).
+            session.stepBack()
+            check("viewing move 8", session.displayedMoveIndex == 8 && session.isViewingHistory)
+            check("past board is read-only", !session.canHumanMove)
+            check("both arrows enabled in middle", session.canStepBack && session.canStepForward)
+            check("past board still has white at (2,2)", session.board.stone(at: Point(x: 2, y: 2)) == .white)
+            check("past captures before capture is 0", session.displayedCapturedByBlack == 0)
+            check("real game captures unchanged", session.game.capturedByBlack == 1)
+            check("past status shows move number", session.displayStatus == "Move 8 of 9")
+
+            // Tapping or passing in the past must be ignored.
+            session.tap(Point(x: 0, y: 0))
+            session.pass()
+            check("tap and pass ignored in history", session.game.moveCount == 9 && session.game.board.stone(at: Point(x: 0, y: 0)) == .empty)
+
+            // Step all the way back to move 0.
+            for _ in 0..<8 {
+                session.stepBack()
+            }
+            check("at start move 0", session.displayedMoveIndex == 0)
+            check("back disabled at start", !session.canStepBack)
+            check("forward enabled at start", session.canStepForward)
+            check("start board is empty", session.board.count(.black) == 0 && session.board.count(.white) == 0)
+            check("start last point is nil", session.displayedLastPoint == nil)
+
+            // Step all the way forward back to latest.
+            for _ in 0..<9 {
+                session.stepForward()
+            }
+            check("returned to live", !session.isViewingHistory && !session.canStepForward && session.canStepBack)
+            check("can move again at latest", session.canHumanMove)
+            check("turn order preserved (white)", session.game.toPlay == .white)
+            check("captures restored at latest", session.displayedCapturedByBlack == 1)
+
+            // Ko recapture must still be illegal after viewing history.
+            session.tap(Point(x: 2, y: 2))
+            check("ko still enforced after history review", session.game.moveCount == 9 && session.game.toPlay == .white)
+
+            // Pass creates a history snapshot and shows pass info when viewed.
+            session.pass() // 10: W passes
+            session.tap(Point(x: 0, y: 0)) // 11: B plays
+            session.stepBack()
+            check("pass snapshot has nil lastPoint", session.displayedLastPoint == nil)
+            check("pass snapshot status notes pass", session.displayStatus == "Move 10 of 11  White passed")
+            session.stepForward()
+            check("back to latest move 11", !session.isViewingHistory && session.displayedLastPoint == Point(x: 0, y: 0))
+        }
+
         // Strength catalog coverage: all 29 human ranks, 29 preaz ranks, 224 pro years.
         do {
             check("29 human ranks (20k..9d)", HumanRank.allCases.count == 29)

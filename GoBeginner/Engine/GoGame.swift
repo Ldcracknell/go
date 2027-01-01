@@ -19,6 +19,15 @@ struct MoveRecord: Equatable {
     let move: Move
 }
 
+struct BoardSnapshot: Equatable {
+    let board: GoBoard
+    let lastPoint: Point?
+    let lastMove: Move?
+    let lastMoveColor: Stone?
+    let capturedByBlack: Int
+    let capturedByWhite: Int
+}
+
 final class GoGame {
     let size: Int
     let komi: Double
@@ -31,6 +40,7 @@ final class GoGame {
     private(set) var capturedByWhite: Int
     private(set) var moveCount: Int
     private(set) var moveHistory: [MoveRecord]
+    private(set) var snapshots: [BoardSnapshot]
     private(set) var ending: GameEnding?
     private(set) var score: ScoreResult?
     private var positionHistory: Set<Int>
@@ -40,16 +50,27 @@ final class GoGame {
 
     init(size: Int, komi: Double = 7.5) {
         precondition(size == 9 || size == 19, "Only 9x9 and 19x19 are supported.")
+        let initialBoard = GoBoard(size: size)
         self.size = size
         self.komi = komi
-        self.board = GoBoard(size: size)
+        self.board = initialBoard
         self.toPlay = .black
         self.consecutivePasses = 0
         self.capturedByBlack = 0
         self.capturedByWhite = 0
         self.moveCount = 0
         self.moveHistory = []
-        self.positionHistory = [board.hashValueForSuperko()]
+        self.snapshots = [
+            BoardSnapshot(
+                board: initialBoard,
+                lastPoint: nil,
+                lastMove: nil,
+                lastMoveColor: nil,
+                capturedByBlack: 0,
+                capturedByWhite: 0
+            )
+        ]
+        self.positionHistory = [initialBoard.hashValueForSuperko()]
     }
 
     func copy() -> GoGame {
@@ -63,6 +84,7 @@ final class GoGame {
         clone.capturedByWhite = capturedByWhite
         clone.moveCount = moveCount
         clone.moveHistory = moveHistory
+        clone.snapshots = snapshots
         clone.ending = ending
         clone.score = score
         clone.positionHistory = positionHistory
@@ -95,30 +117,52 @@ final class GoGame {
             return .failure(error)
         }
 
-        let captured = applyPlay(point, color: toPlay)
+        let player = toPlay
+        let captured = applyPlay(point, color: player)
         consecutivePasses = 0
         lastMove = .play(point)
         lastPoint = point
         moveCount += 1
-        moveHistory.append(MoveRecord(color: toPlay, move: .play(point)))
-        if toPlay == .black {
+        moveHistory.append(MoveRecord(color: player, move: .play(point)))
+        if player == .black {
             capturedByBlack += captured
         } else {
             capturedByWhite += captured
         }
-        toPlay = toPlay.opponent
+        snapshots.append(
+            BoardSnapshot(
+                board: board,
+                lastPoint: lastPoint,
+                lastMove: lastMove,
+                lastMoveColor: player,
+                capturedByBlack: capturedByBlack,
+                capturedByWhite: capturedByWhite
+            )
+        )
+        toPlay = player.opponent
         return .success(captured)
     }
 
     func pass() {
         guard !isOver else { return }
+        let player = toPlay
         consecutivePasses += 1
         lastMove = .pass
         lastPoint = nil
         koPoint = nil
         moveCount += 1
-        moveHistory.append(MoveRecord(color: toPlay, move: .pass))
-        toPlay = toPlay.opponent
+        moveHistory.append(MoveRecord(color: player, move: .pass))
+        snapshots.append(
+            BoardSnapshot(
+                board: board,
+                lastPoint: nil,
+                lastMove: .pass,
+                lastMoveColor: player,
+                capturedByBlack: capturedByBlack,
+                capturedByWhite: capturedByWhite
+            )
+        )
+        toPlay = player.opponent
         if consecutivePasses >= 2 {
             finishByScoring()
         }
