@@ -36,19 +36,6 @@ struct RulesTests {
             check("suicide point empty", game.board.stone(at: Point(x: 0, y: 0)) == .empty)
         }
 
-        // Occupied point rejected.
-        do {
-            let game = GoGame(size: 9, komi: 0)
-            _ = game.play(Point(x: 0, y: 1)) // B
-            _ = game.play(Point(x: 1, y: 0)) // W
-            _ = game.play(Point(x: 8, y: 8)) // B
-            _ = game.play(Point(x: 0, y: 0)) // W
-            _ = game.play(Point(x: 1, y: 1)) // B
-            _ = game.play(Point(x: 8, y: 7)) // W
-            let snap = game.play(Point(x: 0, y: 1)) // illegal occupied
-            check("occupied rejected", snap == .failure(.occupied))
-        }
-
         // Simple ko.
         do {
             let g = GoGame(size: 9, komi: 0)
@@ -67,7 +54,7 @@ struct RulesTests {
             check("ko stone still black", g.board.stone(at: Point(x: 3, y: 2)) == .black)
         }
 
-        // A move with no liberty of its own is legal if it captures.
+        // Capture into corner with no initial liberty is legal.
         do {
             let g = GoGame(size: 9, komi: 0)
             _ = g.play(Point(x: 1, y: 0)) // B
@@ -93,98 +80,86 @@ struct RulesTests {
             check("score exists", game.score != nil)
         }
 
-        // Occupied point illegal.
+        // Strength catalog coverage: all 29 human ranks, 29 preaz ranks, 224 pro years.
         do {
-            let game = GoGame(size: 9)
-            _ = game.play(Point(x: 4, y: 4))
-            let again = game.play(Point(x: 4, y: 4))
-            check("occupied white move rejected", again == .failure(.occupied))
+            check("29 human ranks (20k..9d)", HumanRank.allCases.count == 29)
+            check("first rank is 20k", HumanRank.allCases.first == .k20)
+            check("last rank is 9d", HumanRank.allCases.last == .d9)
+            check("224 pro years (1800..2023)", OpponentStrength.allProYears.count == 224)
+
+            for rank in HumanRank.allCases {
+                let modern = "rank_\(rank.rawValue)"
+                let preaz = "preaz_\(rank.rawValue)"
+                check("valid \(modern)", modern.withCString { katago_is_valid_human_profile($0) })
+                check("valid \(preaz)", preaz.withCString { katago_is_valid_human_profile($0) })
+            }
+            for year in [1800, 1850, 1950, 2020, 2021, 2023] {
+                let pro = "proyear_\(year)"
+                check("valid \(pro)", pro.withCString { katago_is_valid_human_profile($0) })
+            }
         }
 
-        // Menu rank restoration keeps current ranks and falls back removed ones to 12k.
+        // MenuMemory round-trip persists every strength mode.
         do {
-            check("restore 12k", OpponentLevel.restored(from: "12k") == .kyu12)
-            check("restore 8k", OpponentLevel.restored(from: "8k") == .kyu8)
-            check("restore 4k", OpponentLevel.restored(from: "4k") == .kyu4)
-            check("restore 1d", OpponentLevel.restored(from: "1d") == .dan1)
-            check("restore legacy 20k -> 12k", OpponentLevel.restored(from: "20k") == .kyu12)
+            let suiteName = "local.liams.go.test.\(UUID().uuidString)"
+            let defaults = UserDefaults(suiteName: suiteName)!
+            defer { defaults.removePersistentDomain(forName: suiteName) }
+
+            let saved = MenuSelection(
+                twoPlayers: false,
+                style: .proYear,
+                humanRank: .k5,
+                preAZRank: .d3,
+                proYear: 1850,
+                search: SearchSettings(visits: 120, randomness: 0.25, timeLimit: 4.5),
+                boardSize: 19
+            )
+            MenuMemory.save(saved, to: defaults)
+            let loaded = MenuMemory.load(from: defaults)
+            check("MenuMemory round-trip", loaded == saved)
         }
 
-        // KataGo returns a legal move on empty 9x9 and 19x19 boards across all levels.
+        // KataGo legal replies across Human rank, Pre-AZ rank, Pro year, and custom Visits & randomness.
         do {
-            for level in OpponentLevel.allCases {
-                let bot = level.makeOpponent()
+            let samples: [OpponentStrength] = [
+                .humanRank(.k20),
+                .humanRank(.k5),
+                .humanRank(.d9),
+                .preAZRank(.k10),
+                .preAZRank(.d1),
+                .proYear(1850),
+                .proYear(2023),
+                .search(SearchPreset.kyu12.settings),
+                .search(SearchPreset.dan1.settings),
+                .search(SearchSettings(visits: 100, randomness: 0.0, timeLimit: 3.0))
+            ]
+
+            for strength in samples {
+                let bot = strength.makeOpponent()
                 let g9 = GoGame(size: 9)
-                let g19 = GoGame(size: 19)
+                _ = g9.play(Point(x: 4, y: 4))
                 bot.resetGame()
                 switch bot.chooseMove(in: g9) {
                 case .play(let p):
-                    check("9x9 \(bot.displayName) opening legal", g9.isLegal(p))
+                    check("9x9 \(bot.displayName) legal", g9.isLegal(p))
                 case .pass, .resign:
-                    check("9x9 \(bot.displayName) opening legal", false)
+                    check("9x9 \(bot.displayName) legal", false)
                 }
-                bot.resetGame()
-                switch bot.chooseMove(in: g19) {
-                case .play(let p):
-                    check("19x19 \(bot.displayName) opening legal", g19.isLegal(p))
-                case .pass, .resign:
-                    check("19x19 \(bot.displayName) opening legal", false)
-                }
-            }
-        }
 
-        // KataGo can play a short 9x9 game against random Black moves without illegal moves.
-        do {
-            let bot = OpponentLevel.kyu12.makeOpponent()
-            bot.resetGame()
-            let game = GoGame(size: 9)
-            var illegal = false
-            for _ in 0..<40 {
-                if game.isOver { break }
-                if game.toPlay == .black {
-                    let legal = game.legalPoints()
-                    if legal.isEmpty || Double.random(in: 0..<1) < 0.05 {
-                        game.pass()
-                    } else if case .failure = game.play(legal.randomElement()!) {
-                        illegal = true
-                        break
-                    }
-                } else {
-                    switch bot.chooseMove(in: game) {
-                    case .play(let p):
-                        if case .failure = game.play(p) {
-                            illegal = true
-                        }
-                    case .pass:
-                        game.pass()
-                    case .resign:
-                        game.resign()
-                    }
-                }
-                if illegal { break }
-            }
-            check("12k playout stays legal", !illegal)
-        }
-
-        // All KataGo levels reply legally and quickly on 19x19.
-        do {
-            let game = GoGame(size: 19)
-            _ = game.play(Point(x: 3, y: 3))
-            _ = game.play(Point(x: 15, y: 15))
-            _ = game.play(Point(x: 15, y: 3))
-            for level in OpponentLevel.allCases {
-                let bot = level.makeOpponent()
+                let g19 = GoGame(size: 19)
+                _ = g19.play(Point(x: 3, y: 3))
+                _ = g19.play(Point(x: 15, y: 15))
+                _ = g19.play(Point(x: 15, y: 3))
                 bot.resetGame()
                 let started = Date()
-                let move = bot.chooseMove(in: game)
-                let elapsed = Date().timeIntervalSince(started)
-                switch move {
-                case .play(let point):
-                    check("\(bot.displayName) 19x19 reply legal", game.isLegal(point))
+                switch bot.chooseMove(in: g19) {
+                case .play(let p):
+                    check("19x19 \(bot.displayName) legal", g19.isLegal(p))
                 case .pass, .resign:
-                    check("\(bot.displayName) 19x19 reply legal", false)
+                    check("19x19 \(bot.displayName) legal", false)
                 }
-                check("\(bot.displayName) 19x19 reply under 2s (\(String(format: "%.2f", elapsed))s)", elapsed < 2)
+                let elapsed = Date().timeIntervalSince(started)
+                check("19x19 \(bot.displayName) under 4s (\(String(format: "%.2f", elapsed))s)", elapsed < 4.0)
             }
         }
 

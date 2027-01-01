@@ -14,8 +14,8 @@ final class GameSession: ObservableObject {
     init(setup: GameSetup) {
         self.setup = setup
         switch setup.mode {
-        case .ai(let level):
-            self.opponent = level.makeOpponent()
+        case .ai(let strength):
+            self.opponent = strength.makeOpponent()
         case .twoPlayers:
             self.opponent = nil
         }
@@ -23,8 +23,9 @@ final class GameSession: ObservableObject {
         self.status = "Black to play"
 
         if let opponent = self.opponent {
+            let boardSize = setup.size
             Self.aiQueue.async {
-                opponent.prepare()
+                opponent.prepare(boardSize: boardSize)
                 opponent.resetGame()
             }
         }
@@ -39,8 +40,8 @@ final class GameSession: ObservableObject {
 
     var title: String {
         switch setup.mode {
-        case .ai(let level):
-            return "\(size)x\(size) vs \(level.displayName)"
+        case .ai(let strength):
+            return "\(size)x\(size) vs \(strength.displayName)"
         case .twoPlayers:
             return "\(size)x\(size) two players"
         }

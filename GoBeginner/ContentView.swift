@@ -22,67 +22,54 @@ struct ContentView: View {
 struct SetupView: View {
     let onStart: (GameSetup) -> Void
 
-    @State private var twoPlayers: Bool
-    @State private var level: OpponentLevel
-    @State private var boardSize: Int
+    @State private var selection: MenuSelection
 
     init(onStart: @escaping (GameSetup) -> Void) {
         self.onStart = onStart
-        let saved = MenuMemory.load()
-        _twoPlayers = State(initialValue: saved.twoPlayers)
-        _level = State(initialValue: saved.level)
-        _boardSize = State(initialValue: saved.boardSize)
+        _selection = State(initialValue: MenuMemory.load())
     }
 
     private let boardBrown = Color(.sRGB, red: 125 / 255, green: 59 / 255, blue: 41 / 255, opacity: 1)
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            Text("Go")
-                .font(.largeTitle.weight(.semibold))
+        VStack(alignment: .leading, spacing: 16) {
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 22) {
+                    Text("Go")
+                        .font(.largeTitle.weight(.semibold))
 
-            menuSection("Mode") {
-                HStack(spacing: 10) {
-                    choiceButton("Against AI", selected: !twoPlayers, id: "mode-ai") {
-                        twoPlayers = false
-                        remember()
-                    }
-                    choiceButton("Two players", selected: twoPlayers, id: "mode-two") {
-                        twoPlayers = true
-                        remember()
-                    }
-                }
-            }
-
-            if !twoPlayers {
-                menuSection("Difficulty") {
-                    VStack(spacing: 10) {
+                    menuSection("Mode") {
                         HStack(spacing: 10) {
-                            levelButton(.kyu12)
-                            levelButton(.kyu8)
-                        }
-                        HStack(spacing: 10) {
-                            levelButton(.kyu4)
-                            levelButton(.dan1)
+                            choiceButton("Against AI", selected: !selection.twoPlayers, id: "mode-ai") {
+                                selection.twoPlayers = false
+                                remember()
+                            }
+                            choiceButton("Two players", selected: selection.twoPlayers, id: "mode-two") {
+                                selection.twoPlayers = true
+                                remember()
+                            }
                         }
                     }
-                }
-            }
 
-            menuSection("Board") {
-                HStack(spacing: 10) {
-                    choiceButton("9x9", selected: boardSize == 9, id: "choose-9") {
-                        boardSize = 9
-                        remember()
+                    if !selection.twoPlayers {
+                        strengthSection
                     }
-                    choiceButton("19x19", selected: boardSize == 19, id: "choose-19") {
-                        boardSize = 19
-                        remember()
+
+                    menuSection("Board") {
+                        HStack(spacing: 10) {
+                            choiceButton("9x9", selected: selection.boardSize == 9, id: "choose-9") {
+                                selection.boardSize = 9
+                                remember()
+                            }
+                            choiceButton("19x19", selected: selection.boardSize == 19, id: "choose-19") {
+                                selection.boardSize = 19
+                                remember()
+                            }
+                        }
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-
-            Spacer(minLength: 12)
 
             Button(action: start) {
                 Text("Start")
@@ -104,6 +91,194 @@ struct SetupView: View {
         .foregroundStyle(.white)
     }
 
+    private var strengthSection: some View {
+        menuSection("Strength") {
+            VStack(spacing: 10) {
+                dropdownRow(
+                    label: "Style",
+                    value: selection.style.displayName,
+                    id: "strength-style"
+                ) {
+                    Picker("Style", selection: styleBinding) {
+                        ForEach(StrengthStyle.allCases) { option in
+                            Text(option.displayName).tag(option)
+                        }
+                    }
+                }
+
+                switch selection.style {
+                case .humanRank:
+                    dropdownRow(
+                        label: "Rank",
+                        value: selection.humanRank.displayName,
+                        id: "strength-human-rank"
+                    ) {
+                        Picker("Rank", selection: humanRankBinding) {
+                            ForEach(HumanRank.allCases) { rank in
+                                Text(rank.displayName).tag(rank)
+                            }
+                        }
+                    }
+
+                case .preAZRank:
+                    dropdownRow(
+                        label: "Rank",
+                        value: selection.preAZRank.displayName,
+                        id: "strength-preaz-rank"
+                    ) {
+                        Picker("Rank", selection: preAZRankBinding) {
+                            ForEach(HumanRank.allCases) { rank in
+                                Text(rank.displayName).tag(rank)
+                            }
+                        }
+                    }
+
+                case .proYear:
+                    dropdownRow(
+                        label: "Year",
+                        value: String(selection.proYear),
+                        id: "strength-pro-year"
+                    ) {
+                        Picker("Year", selection: proYearBinding) {
+                            ForEach(OpponentStrength.allProYears, id: \.self) { year in
+                                Text(String(year)).tag(year)
+                            }
+                        }
+                    }
+
+                case .visitsAndRandomness:
+                    visitsAndRandomnessControls
+                }
+            }
+        }
+    }
+
+    private var visitsAndRandomnessControls: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 8) {
+                ForEach(SearchPreset.allCases) { preset in
+                    choiceButton(
+                        preset.displayName,
+                        selected: selection.search.matchingPreset == preset,
+                        id: "preset-\(preset.displayName)"
+                    ) {
+                        selection.search = preset.settings
+                        remember()
+                    }
+                }
+            }
+
+            sliderCard(
+                label: "Visits",
+                valueText: "\(selection.search.visits)",
+                value: visitsBinding,
+                range: Double(SearchSettings.minVisits)...Double(SearchSettings.maxVisits),
+                step: 1,
+                id: "slider-visits"
+            )
+
+            sliderCard(
+                label: "Move randomness",
+                valueText: "\(selection.search.randomnessPercent)%",
+                value: randomnessBinding,
+                range: SearchSettings.minRandomness...SearchSettings.maxRandomness,
+                step: 0.05,
+                id: "slider-randomness"
+            )
+
+            sliderCard(
+                label: "Time limit",
+                valueText: String(format: "%.1fs", selection.search.timeLimit),
+                value: timeLimitBinding,
+                range: SearchSettings.minTimeLimit...SearchSettings.maxTimeLimit,
+                step: 0.5,
+                id: "slider-time"
+            )
+        }
+    }
+
+    private var styleBinding: Binding<StrengthStyle> {
+        Binding(
+            get: { selection.style },
+            set: { newValue in
+                selection.style = newValue
+                remember()
+            }
+        )
+    }
+
+    private var humanRankBinding: Binding<HumanRank> {
+        Binding(
+            get: { selection.humanRank },
+            set: { newValue in
+                selection.humanRank = newValue
+                remember()
+            }
+        )
+    }
+
+    private var preAZRankBinding: Binding<HumanRank> {
+        Binding(
+            get: { selection.preAZRank },
+            set: { newValue in
+                selection.preAZRank = newValue
+                remember()
+            }
+        )
+    }
+
+    private var proYearBinding: Binding<Int> {
+        Binding(
+            get: { selection.proYear },
+            set: { newValue in
+                selection.proYear = newValue
+                remember()
+            }
+        )
+    }
+
+    private var visitsBinding: Binding<Double> {
+        Binding(
+            get: { Double(selection.search.visits) },
+            set: { newValue in
+                selection.search = SearchSettings(
+                    visits: Int(newValue.rounded()),
+                    randomness: selection.search.randomness,
+                    timeLimit: selection.search.timeLimit
+                )
+                remember()
+            }
+        )
+    }
+
+    private var randomnessBinding: Binding<Double> {
+        Binding(
+            get: { selection.search.randomness },
+            set: { newValue in
+                selection.search = SearchSettings(
+                    visits: selection.search.visits,
+                    randomness: newValue,
+                    timeLimit: selection.search.timeLimit
+                )
+                remember()
+            }
+        )
+    }
+
+    private var timeLimitBinding: Binding<Double> {
+        Binding(
+            get: { selection.search.timeLimit },
+            set: { newValue in
+                selection.search = SearchSettings(
+                    visits: selection.search.visits,
+                    randomness: selection.search.randomness,
+                    timeLimit: newValue
+                )
+                remember()
+            }
+        )
+    }
+
     private func menuSection<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title)
@@ -113,15 +288,73 @@ struct SetupView: View {
         }
     }
 
-    private func levelButton(_ option: OpponentLevel) -> some View {
-        choiceButton(option.displayName, selected: level == option, id: "level-\(option.displayName)") {
-            level = option
-            remember()
+    private func dropdownRow<MenuContent: View>(
+        label: String,
+        value: String,
+        id: String,
+        @ViewBuilder menuContent: () -> MenuContent
+    ) -> some View {
+        Menu {
+            menuContent()
+        } label: {
+            HStack {
+                Text(label)
+                    .foregroundStyle(Color(white: 0.68))
+                Spacer()
+                Text(value)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.white)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Color(white: 0.62))
+            }
+            .padding(.horizontal, 14)
+            .frame(maxWidth: .infinity)
+            .frame(height: 48)
+            .background(Color(white: 0.14))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(Color(white: 0.28), lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
+        .accessibilityIdentifier(id)
+    }
+
+    private func sliderCard(
+        label: String,
+        valueText: String,
+        value: Binding<Double>,
+        range: ClosedRange<Double>,
+        step: Double,
+        id: String
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(label)
+                    .foregroundStyle(Color(white: 0.68))
+                Spacer()
+                Text(valueText)
+                    .font(.body.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(.white)
+            }
+            Slider(value: value, in: range, step: step)
+                .tint(boardBrown)
+                .accessibilityIdentifier(id)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Color(white: 0.14))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(Color(white: 0.28), lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private func remember() {
-        MenuMemory.save(twoPlayers: twoPlayers, level: level, boardSize: boardSize)
+        MenuMemory.save(selection)
     }
 
     private func choiceButton(_ title: String, selected: Bool, id: String, action: @escaping () -> Void) -> some View {
@@ -145,10 +378,10 @@ struct SetupView: View {
 
     private func start() {
         remember()
-        if twoPlayers {
-            onStart(GameSetup(size: boardSize, mode: .twoPlayers))
+        if selection.twoPlayers {
+            onStart(GameSetup(size: selection.boardSize, mode: .twoPlayers))
         } else {
-            onStart(GameSetup(size: boardSize, mode: .ai(level)))
+            onStart(GameSetup(size: selection.boardSize, mode: .ai(selection.activeStrength)))
         }
     }
 }
