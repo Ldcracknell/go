@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Single-color icon for themed launchers: solid White stones, outlined Black stones. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M38.5,0V27.1M38.5,49.9V58.1M38.5,80.9V108M0,38.5H27.1M49.9,38.5H58.1M80.9,38.5H108M69.5,0V27.1M69.5,49.9V58.1M69.5,80.9V108M0,69.5H27.1M49.9,69.5H58.1M80.9,69.5H108"
+        android:strokeWidth="1.2"
+        android:strokeColor="#FFFFFF" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M27.1,38.5a11.4,11.4 0,1 1,22.8 0a11.4,11.4 0,1 1,-22.8 0zM58.1,69.5a11.4,11.4 0,1 1,22.8 0a11.4,11.4 0,1 1,-22.8 0z" />
+    <path
+        android:pathData="M59.1,38.5a10.4,10.4 0,1 1,20.8 0a10.4,10.4 0,1 1,-20.8 0zM28.1,69.5a10.4,10.4 0,1 1,20.8 0a10.4,10.4 0,1 1,-20.8 0z"
+        android:strokeWidth="2"
+        android:strokeColor="#FFFFFF" />
+</vector>

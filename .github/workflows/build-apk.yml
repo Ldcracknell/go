@@ -1,0 +1,115 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - .github/workflows/build-apk.yml
+      - GoBeginner/Resources/**
+      - ThirdParty/**
+      - android/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    outputs:
+      short: ${{ steps.package.outputs.short }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      # Gradle installs the NDK, CMake and SDK platform versions the project asks for.
+      - name: Test
+        working-directory: android
+        run: ./gradlew testDebugUnitTest
+
+      - name: Build
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            if [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
+              echo "::error::The ANDROID_KEYSTORE_PASSWORD secret is missing."
+              exit 1
+            fi
+            export ANDROID_KEYSTORE="$RUNNER_TEMP/release.jks"
+            trap 'rm -f "$ANDROID_KEYSTORE"' EXIT
+            (umask 077 && tr -d '[:space:]' <<< "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE")
+          elif [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # Pull requests from forks can't read secrets.
+            echo "::warning::No release key available, so this APK is signed with a temporary debug key."
+          else
+            echo "::error::The ANDROID_KEYSTORE_BASE64 secret is missing."
+            exit 1
+          fi
+          ./gradlew assembleRelease
+
+      - name: Package APK
+        id: package
+        env:
+          # On pull requests github.sha is a temporary merge commit, so name the branch's commit.
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          SHORT=${COMMIT::7}
+          APK="GoBeginner-${SHORT}.apk"
+          mv android/app/build/outputs/apk/release/app-release.apk "$APK"
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$APK"
+          CONTENTS=$(unzip -Z1 "$APK")
+          for expected in \
+            lib/arm64-v8a/libgobeginner.so \
+            lib/x86_64/libgobeginner.so \
+            assets/kata1-b6c96-s175395328-d26788732.txt.gz.model \
+            assets/b18c384nbt-humanv0.bin.gz.model; do
+            grep -Fx "$expected" <<< "$CONTENTS"
+          done
+          sha256sum "$APK"
+          echo "short=$SHORT" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: GoBeginner-${{ steps.package.outputs.short }}-apk
+          path: GoBeginner-${{ steps.package.outputs.short }}.apk
+          if-no-files-found: error
+
+  release:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: GoBeginner-${{ needs.build.outputs.short }}-apk
+
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHORT: ${{ needs.build.outputs.short }}
+        run: |
+          set -euo pipefail
+          TAG="apk-${SHORT}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "GoBeginner-${SHORT}.apk" --clobber
+          else
+            gh release create "$TAG" "GoBeginner-${SHORT}.apk" \
+              --target "$GITHUB_SHA" \
+              --title "Android APK ${SHORT}" \
+              --notes "Android APK built from ${GITHUB_SHA}. It installs as an update to earlier releases." \
+              --prerelease
+          fi

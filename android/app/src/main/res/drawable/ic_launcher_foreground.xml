@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The iOS app icon redrawn for the adaptive icon safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M38.5,0V108M69.5,0V108M0,38.5H108M0,69.5H108"
+        android:strokeWidth="0.65"
+        android:strokeColor="#DACBC4" />
+    <path
+        android:fillColor="#FEFEFC"
+        android:pathData="M27.1,38.5a11.4,11.4 0,1 1,22.8 0a11.4,11.4 0,1 1,-22.8 0z"
+        android:strokeWidth="0.7"
+        android:strokeColor="#242526" />
+    <path
+        android:fillColor="#0B0D0A"
+        android:pathData="M58.1,38.5a11.4,11.4 0,1 1,22.8 0a11.4,11.4 0,1 1,-22.8 0z"
+        android:strokeWidth="0.7"
+        android:strokeColor="#ABACA6" />
+    <path
+        android:fillColor="#0B0D0A"
+        android:pathData="M27.1,69.5a11.4,11.4 0,1 1,22.8 0a11.4,11.4 0,1 1,-22.8 0z"
+        android:strokeWidth="0.7"
+        android:strokeColor="#ABACA6" />
+    <path
+        android:fillColor="#FEFEFC"
+        android:pathData="M58.1,69.5a11.4,11.4 0,1 1,22.8 0a11.4,11.4 0,1 1,-22.8 0z"
+        android:strokeWidth="0.7"
+        android:strokeColor="#242526" />
+</vector>
