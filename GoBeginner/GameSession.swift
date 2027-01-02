@@ -9,19 +9,37 @@ final class GameSession: ObservableObject {
 
     let setup: GameSetup
     private let opponent: GoOpponent?
+    private let callbackQueue: DispatchQueue
+    private let onGameChange: (GoGame) -> Void
     private static let aiQueue = DispatchQueue(label: "local.liams.go.katago", qos: .userInitiated)
     private var isCancelled = false
 
-    init(setup: GameSetup) {
+    init(
+        setup: GameSetup,
+        game: GoGame? = nil,
+        opponent overrideOpponent: GoOpponent? = nil,
+        callbackQueue: DispatchQueue = .main,
+        onGameChange: @escaping (GoGame) -> Void = { _ in }
+    ) {
         self.setup = setup
-        switch setup.mode {
-        case .ai(let strength):
-            self.opponent = strength.makeOpponent()
-        case .twoPlayers:
-            self.opponent = nil
+        self.callbackQueue = callbackQueue
+        self.onGameChange = onGameChange
+        if let overrideOpponent {
+            self.opponent = overrideOpponent
+        } else {
+            switch setup.mode {
+            case .ai(let strength):
+                self.opponent = strength.makeOpponent()
+            case .twoPlayers:
+                self.opponent = nil
+            }
         }
-        self.game = GoGame(size: setup.size)
-        self.status = "Black to play"
+        let initialGame = game ?? GoGame(size: setup.size)
+        precondition(initialGame.size == setup.size, "Game size must match setup size.")
+        self.game = initialGame
+        self.status = ""
+
+        refreshStatus()
 
         if let opponent = self.opponent {
             let boardSize = setup.size
@@ -29,6 +47,7 @@ final class GameSession: ObservableObject {
                 opponent.prepare(boardSize: boardSize)
                 opponent.resetGame()
             }
+            scheduleAIIfNeeded()
         }
     }
 
@@ -172,6 +191,7 @@ final class GameSession: ObservableObject {
             viewedMoveIndex = nil
             publishGame()
             refreshStatus()
+            onGameChange(game)
             scheduleAIIfNeeded()
         case .failure:
             break
@@ -184,6 +204,7 @@ final class GameSession: ObservableObject {
         viewedMoveIndex = nil
         publishGame()
         refreshStatus()
+        onGameChange(game)
         scheduleAIIfNeeded()
     }
 
@@ -197,10 +218,11 @@ final class GameSession: ObservableObject {
         aiThinking = true
         status = "\(opponent.displayName) to play"
         let snapshot = game.copy()
+        let callbackQueue = self.callbackQueue
 
         Self.aiQueue.async { [weak self] in
             let move = opponent.chooseMove(in: snapshot)
-            DispatchQueue.main.async {
+            callbackQueue.async {
                 guard let self, !self.isCancelled else { return }
                 self.applyAIMove(move)
             }
@@ -208,12 +230,10 @@ final class GameSession: ObservableObject {
     }
 
     private func applyAIMove(_ move: Move) {
-        defer {
+        guard !game.isOver, game.toPlay == .white else {
             aiThinking = false
-            publishGame()
-            refreshStatus()
+            return
         }
-        guard !game.isOver, game.toPlay == .white else { return }
 
         switch move {
         case .play(let point):
@@ -226,6 +246,10 @@ final class GameSession: ObservableObject {
             game.resign()
         }
         viewedMoveIndex = nil
+        aiThinking = false
+        publishGame()
+        refreshStatus()
+        onGameChange(game)
     }
 
     private func publishGame() {

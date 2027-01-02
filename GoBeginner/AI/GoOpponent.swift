@@ -253,6 +253,13 @@ struct MenuSelection: Equatable {
             return .search(search)
         }
     }
+
+    var gameSetup: GameSetup {
+        if twoPlayers {
+            return GameSetup(size: boardSize, mode: .twoPlayers)
+        }
+        return GameSetup(size: boardSize, mode: .ai(activeStrength))
+    }
 }
 
 enum MenuMemory {

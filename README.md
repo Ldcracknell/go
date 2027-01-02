@@ -13,6 +13,7 @@ A minimal, fully offline Go app for iPhone and Android, powered by [KataGo](http
   - **Visits & randomness:** Adjust visits (`1`–`200`), move randomness (`0%`–`100%`), and time limit (`0.5s`–`10.0s`), with quick presets (`12k`, `8k`, `4k`, `1d`)
 - **Rules:** Chinese area scoring with 7.5 komi, captures, positional superko, no suicide, pass/resign (capture dead stones before both players pass)
 - **Menu memory:** Remembers your last mode, strength, and board size
+- **Game memory:** Saves the game in progress after every move so it survives closing the app or restarting the phone; leaving for the menu discards it
 
 ## Bundled Engine & Models
 
@@ -25,8 +26,6 @@ Everything needed to play offline is included in this repo:
 ## Android
 
 The Android app is in `android/`. It is written in Kotlin and Jetpack Compose, and needs Android 8.0 or later on a 64-bit device. It compiles the same KataGo sources and C bridge as the iOS app and packages the same model files.
-
-The current game is saved after every move, so it is still there if the system closes the app or you restart the phone. Leaving the game for the menu discards it.
 
 You need JDK 17 or later and the Android SDK. Gradle downloads any missing SDK packages once their licenses are accepted. Point it at your SDK with `ANDROID_HOME` or with `sdk.dir` in `android/local.properties`, then:
 

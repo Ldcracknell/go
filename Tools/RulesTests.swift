@@ -1,5 +1,24 @@
 import Foundation
 
+private final class StubOpponent: GoOpponent {
+    let id = "stub"
+    let displayName = "12k"
+    private let gate: DispatchSemaphore?
+    private let reply: (GoGame) -> Move
+    private(set) var asked = 0
+
+    init(gate: DispatchSemaphore? = nil, _ reply: @escaping (GoGame) -> Move) {
+        self.gate = gate
+        self.reply = reply
+    }
+
+    func chooseMove(in game: GoGame) -> Move {
+        gate?.wait()
+        asked += 1
+        return reply(game)
+    }
+}
+
 @main
 struct RulesTests {
     static func main() {
@@ -223,6 +242,107 @@ struct RulesTests {
             MenuMemory.save(saved, to: defaults)
             let loaded = MenuMemory.load(from: defaults)
             check("MenuMemory round-trip", loaded == saved)
+        }
+
+        // GameMemory persists and replays moves, ko, passes, endings, and clears damaged saves.
+        do {
+            let suiteName = "local.liams.go.gamememory.test.\(UUID().uuidString)"
+            let defaults = UserDefaults(suiteName: suiteName)!
+            defer { defaults.removePersistentDomain(forName: suiteName) }
+
+            func reload(_ game: GoGame) -> GoGame? {
+                GameMemory.save(game, to: defaults)
+                guard let loaded = GameMemory.load(size: game.size, from: defaults) else { return nil }
+                check("GameMemory snapshots match", loaded.snapshots == game.snapshots)
+                check("GameMemory moveHistory matches", loaded.moveHistory == game.moveHistory)
+                check("GameMemory toPlay matches", loaded.toPlay == game.toPlay)
+                check("GameMemory ending matches", loaded.ending == game.ending)
+                check("GameMemory resultText matches", loaded.resultText() == game.resultText())
+                return loaded
+            }
+
+            check("GameMemory empty initially", GameMemory.load(size: 9, from: defaults) == nil)
+            let empty19 = reload(GoGame(size: 19))
+            check("GameMemory empty game round-trips", empty19?.moveCount == 0)
+            GameMemory.clear(from: defaults)
+            check("GameMemory clear removes save", GameMemory.load(size: 19, from: defaults) == nil)
+
+            // Ko and captures survive replay.
+            let koGame = GoGame(size: 9)
+            for (x, y) in [(1, 2), (2, 2), (2, 1), (3, 1), (2, 3), (3, 3), (8, 0), (4, 2), (3, 2)] {
+                _ = koGame.play(Point(x: x, y: y))
+            }
+            if let loadedKo = reload(koGame) {
+                check("GameMemory restores captures", loadedKo.capturedByBlack == 1)
+                check("GameMemory restores ko", loadedKo.play(Point(x: 2, y: 2)) == .failure(.ko))
+            } else {
+                check("GameMemory restores ko game", false)
+            }
+
+            // Passes and finished games (two passes & resignation) survive replay.
+            let passed = GoGame(size: 9)
+            _ = passed.play(Point(x: 4, y: 4))
+            passed.pass()
+            if let loadedPassed = reload(passed) {
+                loadedPassed.pass()
+                check("GameMemory restores earlier pass", loadedPassed.isOver)
+                check("GameMemory restores two-pass finish", reload(loadedPassed)?.isOver == true)
+            } else {
+                check("GameMemory restores passed game", false)
+            }
+
+            let resigned = GoGame(size: 9)
+            _ = resigned.play(Point(x: 4, y: 4))
+            resigned.resign()
+            check("GameMemory restores resignation", reload(resigned)?.isOver == true)
+
+            // Damaged saved moves are ignored and cleared.
+            for bad in ["4,4 4,4", "9,0", "4", "4,x", "1,2,3", "4,,4", "pass pass 1,1", "resign pass"] {
+                defaults.set(bad, forKey: GameMemory.movesKey)
+                let loaded = GameMemory.load(size: 9, from: defaults)
+                check("GameMemory ignores damaged '\(bad)'", loaded == nil && defaults.string(forKey: GameMemory.movesKey) == nil)
+            }
+        }
+
+        // Resumed GameSession asks KataGo for a pending White move and notifies onGameChange.
+        do {
+            let resumedGame = GoGame(size: 9)
+            _ = resumedGame.play(Point(x: 4, y: 4)) // Black played; White (AI) to move.
+            let gate = DispatchSemaphore(value: 0)
+            let stub = StubOpponent(gate: gate) { _ in .play(Point(x: 0, y: 0)) }
+            let callbackQueue = DispatchQueue(label: "local.liams.go.test.callback")
+            let done = DispatchSemaphore(value: 0)
+            var savedCounts: [Int] = []
+
+            let session = GameSession(
+                setup: GameSetup(size: 9, mode: .ai(.humanRank(.k12))),
+                game: resumedGame,
+                opponent: stub,
+                callbackQueue: callbackQueue,
+                onGameChange: { updated in
+                    savedCounts.append(updated.moveCount)
+                    done.signal()
+                }
+            )
+            defer { session.cancelAI() }
+
+            check("resumed AI status is opponent turn", session.status == "12k to play")
+            check("resumed AI blocks human while thinking", !session.canHumanMove)
+            gate.signal()
+            let waited = done.wait(timeout: .now() + 2.0)
+            check("resumed AI replied and saved", waited == .success && savedCounts == [2] && stub.asked == 1)
+            check("resumed AI placed white stone", session.board.stone(at: Point(x: 0, y: 0)) == .white)
+
+            let blackStub = StubOpponent { _ in .pass }
+            let blackTurn = GameSession(
+                setup: GameSetup(size: 9, mode: .ai(.humanRank(.k12))),
+                game: session.game,
+                opponent: blackStub,
+                callbackQueue: callbackQueue
+            )
+            defer { blackTurn.cancelAI() }
+            check("resumed Black turn allows human move", blackTurn.canHumanMove && blackTurn.canStepBack)
+            check("resumed Black turn does not ask AI", blackStub.asked == 0)
         }
 
         // KataGo legal replies across Human rank, Pre-AZ rank, Pro year, and custom Visits & randomness.

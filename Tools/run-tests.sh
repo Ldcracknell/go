@@ -35,6 +35,7 @@ swiftc -parse-as-library \
   -I "$ROOT/ThirdParty/katago-bridge" \
   "$ROOT/GoBeginner/Engine/"*.swift \
   "$ROOT/GoBeginner/AI/"*.swift \
+  "$ROOT/GoBeginner/GameMemory.swift" \
   "$ROOT/GoBeginner/GameSession.swift" \
   "$ROOT/Tools/RulesTests.swift" \
   "$BUILD_DIR/libKataGoEngine.a" \

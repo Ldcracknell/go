@@ -1,18 +1,35 @@
 import SwiftUI
 
+private struct ActiveGame {
+    let setup: GameSetup
+    let initialGame: GoGame
+}
+
 struct ContentView: View {
-    @State private var setup: GameSetup?
+    @State private var activeGame: ActiveGame?
+
+    init() {
+        let selection = MenuMemory.load()
+        if let saved = GameMemory.load(size: selection.boardSize) {
+            _activeGame = State(initialValue: ActiveGame(setup: selection.gameSetup, initialGame: saved))
+        } else {
+            _activeGame = State(initialValue: nil)
+        }
+    }
 
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            if let setup {
-                GameView(setup: setup) {
-                    self.setup = nil
+            if let activeGame {
+                GameView(setup: activeGame.setup, initialGame: activeGame.initialGame) {
+                    GameMemory.clear()
+                    self.activeGame = nil
                 }
             } else {
                 SetupView { chosen in
-                    setup = chosen
+                    let fresh = GoGame(size: chosen.size)
+                    GameMemory.save(fresh)
+                    activeGame = ActiveGame(setup: chosen, initialGame: fresh)
                 }
             }
         }
@@ -378,11 +395,7 @@ struct SetupView: View {
 
     private func start() {
         remember()
-        if selection.twoPlayers {
-            onStart(GameSetup(size: selection.boardSize, mode: .twoPlayers))
-        } else {
-            onStart(GameSetup(size: selection.boardSize, mode: .ai(selection.activeStrength)))
-        }
+        onStart(selection.gameSetup)
     }
 }
 
@@ -390,8 +403,14 @@ struct GameView: View {
     @StateObject private var session: GameSession
     let onLeave: () -> Void
 
-    init(setup: GameSetup, onLeave: @escaping () -> Void) {
-        _session = StateObject(wrappedValue: GameSession(setup: setup))
+    init(setup: GameSetup, initialGame: GoGame? = nil, onLeave: @escaping () -> Void) {
+        _session = StateObject(
+            wrappedValue: GameSession(
+                setup: setup,
+                game: initialGame,
+                onGameChange: { GameMemory.save($0) }
+            )
+        )
         self.onLeave = onLeave
     }
 
