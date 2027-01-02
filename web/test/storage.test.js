@@ -43,7 +43,16 @@ test("the menu round-trips", () => {
 });
 
 test("a damaged menu falls back to the defaults", () => {
-  for (const saved of ["", "{", "null", "3", '{"boardSize":13,"style":"x","search":{"visits":0}}']) {
+  for (const saved of [
+    "",
+    "{",
+    "null",
+    "3",
+    '{"boardSize":13,"style":"x","search":{"visits":0}}',
+    '{"search":{"visits":true,"randomness":null,"timeLimit":"2"}}',
+    '{"search":{"visits":"10","randomness":"","timeLimit":"0.5"}}',
+    '{"search":{"visits":[10],"randomness":[0],"timeLimit":[2]}}',
+  ]) {
     assert.deepEqual(new Memory(fakeStorage({ "go.menu": saved })).loadMenu(), DEFAULT_MENU);
   }
 });

@@ -47,8 +47,10 @@ export function createAppServer() {
       const file = resolve(request.url);
       const info = file && (await stat(file));
       if (!info?.isFile()) throw new Error("Not found");
+      const isModel = file.startsWith(`${ROOTS.models}${path.sep}`);
       response.writeHead(200, {
         ...headers,
+        "Cache-Control": isModel ? "public, max-age=31536000, immutable" : "no-cache",
         "Content-Length": info.size,
         "Content-Type": TYPES[path.extname(file)] ?? "application/octet-stream",
       });
@@ -64,7 +66,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!existsSync(path.join(WEB, "engine/katago.wasm"))) {
     console.warn("KataGo has not been built yet, so only two-player games will work. Run: npm run build");
   }
-  const port = Number(process.env.PORT ?? 8000);
+  const port = Number(process.env.PORT || 8000);
   createAppServer()
     .on("error", (error) => {
       const reason = error.code === "EADDRINUSE" ? `Port ${port} is in use. Try: PORT=8001 npm start` : error.message;

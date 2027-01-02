@@ -10,6 +10,51 @@ import { PRESETS } from "../js/strength.js";
 
 const built = new URL("../engine/katago.mjs", import.meta.url);
 
+test("chooseMove loads models and passes model paths if startGame failed", async () => {
+  const calls = [];
+  const written = [];
+  let failOnce = true;
+  const createModule = async ({ onReply }) => ({
+    FS: {
+      mkdir() {},
+      writeFile(path) {
+        written.push(path);
+      },
+    },
+    ccall(name, _ret, types, args) {
+      calls.push({ name, types, args });
+      queueMicrotask(() => onReply({ error: "", kind: 0, x: 3, y: 2 }));
+    },
+    _web_cancel() {},
+  });
+  const engine = await Engine.create(createModule, async (name) => {
+    if (failOnce) {
+      failOnce = false;
+      throw new Error(`Could not load ${name} (500).`);
+    }
+    return new Uint8Array([1, 2, 3]);
+  });
+
+  await assert.rejects(engine.startGame({ size: 9, profile: "rank_12k" }), /Could not load/);
+  const move = await engine.chooseMove({
+    size: 9,
+    komi: 7.5,
+    toPlay: 2,
+    moves: [40],
+    profile: "rank_12k",
+  });
+  assert.equal(move, 2 * 9 + 3);
+  assert.deepEqual(written, [
+    "/models/kata1-b6c96-s175395328-d26788732.txt.gz",
+    "/models/b18c384nbt-humanv0.bin.gz",
+  ]);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].name, "web_choose_move");
+  assert.equal(calls[0].types.length, calls[0].args.length);
+  assert.equal(calls[0].args[0], "/models/kata1-b6c96-s175395328-d26788732.txt.gz");
+  assert.equal(calls[0].args[1], "/models/b18c384nbt-humanv0.bin.gz");
+});
+
 test("KataGo plays legal moves", { skip: !existsSync(built) && "run npm run build first" }, async (t) => {
   const { default: createModule } = await import(built);
   const engine = await Engine.create(createModule, (name) =>

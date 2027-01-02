@@ -131,6 +131,7 @@ function render() {
   $("game").classList.toggle("history", isViewingHistory);
   $("opponent").textContent = session.opponentLabel;
   showPosition(displayed, session.canHumanMove);
+  $("board").inert = isViewingHistory;
   $("return").hidden = !isViewingHistory;
   $("back").disabled = !session.canStepBack;
   $("forward").disabled = !session.canStepForward;

@@ -19,6 +19,7 @@ async function handle({ id, game, method, options }) {
   try {
     if (game <= cancelledGame) throw new Error("Cancelled.");
     engine ??= await Engine.create(createModule, readModel);
+    if (game <= cancelledGame) throw new Error("Cancelled.");
     runningGame = game;
     postMessage({ id, result: await engine[method](options) });
   } catch (error) {
@@ -30,7 +31,7 @@ async function handle({ id, game, method, options }) {
 
 onmessage = ({ data }) => {
   if (data.cancel) {
-    cancelledGame = data.cancel;
+    cancelledGame = Math.max(cancelledGame, data.cancel);
     if (runningGame && runningGame <= cancelledGame) engine.cancel();
   } else {
     queue = queue.then(() => handle(data));

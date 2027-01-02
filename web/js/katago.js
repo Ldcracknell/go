@@ -33,6 +33,7 @@ class KataGo {
     };
     // The worker could not start, most likely because the engine has not been built.
     worker.onerror = () => {
+      worker.terminate();
       this.#worker = undefined;
       for (const { reject } of this.#pending.values()) reject(new Error("the engine did not load."));
       this.#pending.clear();

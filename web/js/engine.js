@@ -30,9 +30,7 @@ export class Engine {
 
   /** Loads what the opponent needs and clears any state from an earlier game. */
   async startGame({ size, profile }) {
-    await this.#loadModel(MAIN_MODEL);
-    // The larger human model is only loaded once a human-style opponent needs it.
-    if (profile) await this.#loadModel(HUMAN_MODEL);
+    await this.#loadModels(Boolean(profile));
     await this.#call(
       "web_start_game",
       ["string", "string", "number", "number", "boolean"],
@@ -41,14 +39,31 @@ export class Engine {
   }
 
   async chooseMove({ size, komi, toPlay, moves, profile, search }) {
+    await this.#loadModels(Boolean(profile));
     // Colors alternate from Black, whose code is 1.
     const history = moves.flatMap((move, i) =>
       move === PASS ? [1 + (i % 2), 1, -1, -1] : [1 + (i % 2), 0, move % size, Math.floor(move / size)],
     );
     const reply = await this.#call(
       "web_choose_move",
-      ["number", "number", "number", "array", "number", "number", "number", "number", "string"],
       [
+        "string",
+        "string",
+        "number",
+        "number",
+        "number",
+        "number",
+        "array",
+        "number",
+        "number",
+        "number",
+        "number",
+        "string",
+      ],
+      [
+        `${MODELS}/${MAIN_MODEL}`,
+        `${MODELS}/${HUMAN_MODEL}`,
+        THREADS,
         size,
         komi,
         toPlay,
@@ -75,6 +90,12 @@ export class Engine {
   /** Makes a search in progress finish early. */
   cancel() {
     this.#module._web_cancel();
+  }
+
+  async #loadModels(needHuman) {
+    await this.#loadModel(MAIN_MODEL);
+    // The larger human model is only loaded once a human-style opponent needs it.
+    if (needHuman) await this.#loadModel(HUMAN_MODEL);
   }
 
   async #loadModel(name) {

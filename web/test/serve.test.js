@@ -17,9 +17,11 @@ test("serves the app with the headers threads need, and nothing else", async (t)
 
   const page = await head("/");
   assert.equal(page.statusCode, 200);
+  assert.equal(page.headers["cache-control"], "no-cache");
   assert.equal(page.headers["cross-origin-opener-policy"], "same-origin");
   assert.equal(page.headers["cross-origin-embedder-policy"], "require-corp");
   const model = await head("/models/b18c384nbt-humanv0.bin.gz");
+  assert.equal(model.headers["cache-control"], "public, max-age=31536000, immutable");
   assert.equal(model.headers["content-length"], "99066230");
   assert.equal(model.headers["content-encoding"], undefined);
 

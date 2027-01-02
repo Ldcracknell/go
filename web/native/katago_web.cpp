@@ -20,6 +20,7 @@ namespace {
 constexpr int32_t kErrorSize = 512;
 
 std::atomic<KataGoEngine*> gEngine{nullptr};
+std::atomic<bool> gCancelled{false};
 
 struct Reply {
   std::string error;
@@ -84,6 +85,9 @@ EMSCRIPTEN_KEEPALIVE void web_start_game(
 // `history` holds color, isPass, x and y for each move. A null `humanProfile` selects plain search,
 // which is the only mode that uses the visits, randomness and time arguments.
 EMSCRIPTEN_KEEPALIVE void web_choose_move(
+  const char* model,
+  const char* humanModel,
+  int32_t threads,
   int32_t boardSize,
   double komi,
   int32_t toPlay,
@@ -94,13 +98,38 @@ EMSCRIPTEN_KEEPALIVE void web_choose_move(
   double maxTimeSeconds,
   const char* humanProfile
 ) {
+  gCancelled.store(false, std::memory_order_release);
   std::vector<KataGoHistoryMove> moves;
-  moves.reserve(historyCount);
+  moves.reserve(historyCount > 0 ? static_cast<size_t>(historyCount) : 0);
   for(int32_t i = 0; i < historyCount; i++)
     moves.push_back({history[4 * i], history[4 * i + 1], history[4 * i + 2], history[4 * i + 3]});
 
   const bool human = humanProfile != nullptr;
-  run([=, moves = std::move(moves), profile = std::string(human ? humanProfile : "")]() {
+  run([
+    model = std::string(model),
+    humanModel = std::string(humanModel),
+    threads,
+    boardSize,
+    komi,
+    toPlay,
+    moves = std::move(moves),
+    maxVisits,
+    randomness,
+    maxTimeSeconds,
+    human,
+    profile = std::string(human ? humanProfile : "")
+  ]() {
+    if(gCancelled.load(std::memory_order_acquire))
+      return Reply{std::string(), KATAGO_MOVE_PASS, -1, -1};
+
+    Reply initReply;
+    initReply.error = ensureEngine(model, humanModel, threads);
+    if(!initReply.error.empty())
+      return initReply;
+
+    if(gCancelled.load(std::memory_order_acquire))
+      return Reply{std::string(), KATAGO_MOVE_PASS, -1, -1};
+
     KataGoStrengthConfig config;
     config.mode = human ? KATAGO_MODE_HUMAN_SL : KATAGO_MODE_SEARCH;
     config.maxVisits = maxVisits;
@@ -110,9 +139,17 @@ EMSCRIPTEN_KEEPALIVE void web_choose_move(
 
     char error[kErrorSize] = {0};
     const KataGoMoveResult result = katago_engine_choose_move(
-      gEngine.load(), boardSize, komi, toPlay, moves.data(), (int32_t)moves.size(), &config, error, kErrorSize
+      gEngine.load(std::memory_order_acquire),
+      boardSize,
+      komi,
+      toPlay,
+      moves.data(),
+      static_cast<int32_t>(moves.size()),
+      &config,
+      error,
+      kErrorSize
     );
-    Reply reply{std::string(), (int32_t)result.kind, result.x, result.y};
+    Reply reply{std::string(), static_cast<int32_t>(result.kind), result.x, result.y};
     if(result.kind == KATAGO_MOVE_ERROR)
       reply.error = error[0] != '\0' ? error : "KataGo failed to choose a move.";
     return reply;
@@ -120,7 +157,8 @@ EMSCRIPTEN_KEEPALIVE void web_choose_move(
 }
 
 EMSCRIPTEN_KEEPALIVE void web_cancel() {
-  katago_engine_cancel(gEngine.load());
+  gCancelled.store(true, std::memory_order_release);
+  katago_engine_cancel(gEngine.load(std::memory_order_acquire));
 }
 
 } // extern "C"

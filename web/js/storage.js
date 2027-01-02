@@ -27,15 +27,22 @@ export class Memory {
     const pick = (key, allowed) => (allowed.includes(saved[key]) ? saved[key] : DEFAULT_MENU[key]);
     const searchIsValid = Object.entries(SEARCH_LIMITS).every(([key, { min, max, step }]) => {
       const value = saved.search?.[key];
-      return value >= min && value <= max && Number.isInteger(value / step);
+      return typeof value === "number" && value >= min && value <= max && Number.isInteger(value / step);
     });
+    const search = searchIsValid
+      ? {
+          visits: saved.search.visits,
+          randomness: saved.search.randomness,
+          timeLimit: saved.search.timeLimit,
+        }
+      : { ...DEFAULT_MENU.search };
     return {
       twoPlayers: pick("twoPlayers", [true, false]),
       style: pick("style", Object.keys(STYLES)),
       humanRank: pick("humanRank", RANKS),
       preAZRank: pick("preAZRank", RANKS),
       proYear: pick("proYear", YEARS),
-      search: searchIsValid ? saved.search : DEFAULT_MENU.search,
+      search,
       boardSize: pick("boardSize", [9, 19]),
     };
   }
