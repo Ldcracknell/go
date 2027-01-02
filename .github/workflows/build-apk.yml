@@ -29,9 +29,29 @@ jobs:
           cache: gradle
 
       # Gradle installs the NDK, CMake and SDK platform versions the project asks for.
-      - name: Test and build
+      - name: Test
         working-directory: android
-        run: ./gradlew testDebugUnitTest assembleRelease
+        run: ./gradlew testDebugUnitTest
+
+      - name: Build
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            export ANDROID_KEYSTORE="$RUNNER_TEMP/release.jks"
+            trap 'rm -f "$ANDROID_KEYSTORE"' EXIT
+            base64 -d <<< "$ANDROID_KEYSTORE_BASE64" > "$ANDROID_KEYSTORE"
+          elif [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # Pull requests from forks can't read secrets.
+            echo "::warning::No release key available, so this APK is signed with a temporary debug key."
+          else
+            echo "::error::The ANDROID_KEYSTORE_BASE64 secret is missing."
+            exit 1
+          fi
+          ./gradlew assembleRelease
 
       - name: Package APK
         id: package
@@ -79,6 +99,6 @@ jobs:
             gh release create "$TAG" "GoBeginner-${SHORT}.apk" \
               --target "$GITHUB_SHA" \
               --title "Android APK ${SHORT}" \
-              --notes "Android APK built from ${GITHUB_SHA}. Each build is signed with a new debug key, so uninstall the previous version first. That also deletes its saved game." \
+              --notes "Android APK built from ${GITHUB_SHA}. It installs as an update to earlier releases." \
               --prerelease
           fi

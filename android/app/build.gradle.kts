@@ -46,14 +46,24 @@ android {
         }
     }
 
+    // Updates only install over a build signed with the same key, so releases need a fixed one.
+    val releaseKeystore = providers.environmentVariable("ANDROID_KEYSTORE").orNull?.takeIf { it.isNotEmpty() }
+    if (releaseKeystore != null) {
+        signingConfigs.create("release") {
+            storeFile = file(releaseKeystore)
+            storePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").orNull
+            keyAlias = "go"
+            keyPassword = storePassword
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            // Signed with the local debug key so the APK can be sideloaded as built.
-            // Replace with a real key before distributing through a store.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the release key, use the local debug key so the APK can still be sideloaded.
+            signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
         }
     }
 

@@ -37,4 +37,4 @@ cd android
 ./gradlew connectedDebugAndroidTest # KataGo tests on a connected device or emulator
 ```
 
-Release builds are signed with your local debug key, which is fine for sideloading but not for a store.
+The `Build APK` workflow signs its APKs with the release key held in the repository secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`, so each one can be installed as an update to the last. Local builds use your debug key unless `ANDROID_KEYSTORE` (the path to the release keystore) and `ANDROID_KEYSTORE_PASSWORD` are set. Android won't install a build signed with one key over a build signed with another.
