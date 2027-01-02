@@ -26,9 +26,11 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -157,6 +159,7 @@ private fun SearchControls(search: SearchSettings, onChange: (SearchSettings) ->
         valueText = "${search.randomnessPercent}%",
         value = search.randomness.toFloat(),
         range = SearchSettings.RANDOMNESS.toFloatRange(),
+        steps = 19,
         tag = "slider-randomness",
     ) { onChange(search.with(randomness = it.toDouble())) }
     SliderCard(
@@ -164,6 +167,7 @@ private fun SearchControls(search: SearchSettings, onChange: (SearchSettings) ->
         valueText = String.format(Locale.ROOT, "%.1fs", search.timeLimit),
         value = search.timeLimit.toFloat(),
         range = SearchSettings.TIME_LIMIT.toFloatRange(),
+        steps = 18,
         tag = "slider-time",
     ) { onChange(search.with(timeLimit = it.toDouble())) }
 }
@@ -265,18 +269,23 @@ private fun SliderCard(
     value: Float,
     range: ClosedFloatingPointRange<Float>,
     tag: String,
+    steps: Int = 0,
     onChange: (Float) -> Unit,
 ) {
+    val currentValue by rememberUpdatedState(value)
     Column(Modifier.fillMaxWidth().panel(12.dp).padding(horizontal = 14.dp, vertical = 10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(label, color = gray(0.68f), style = Type.body)
             Text(valueText, style = Type.bodyStrong)
         }
-        val state = remember(range) { SliderState(value, trackRange = range) }
-        state.value = value // Keeps the thumb on the snapped value, and follows the presets.
+        val state = remember(range, steps) { SliderState(value, steps = steps, trackRange = range) }
+        SideEffect {
+            if (state.value != value) state.value = value
+        }
         Slider(
             state = state,
             onValueChange = onChange,
+            onValueChangeFinished = { state.value = currentValue },
             modifier = Modifier.testTag(tag).semantics {
                 contentDescription = label
                 stateDescription = valueText
@@ -285,6 +294,8 @@ private fun SliderCard(
                 thumbColor = Color.White,
                 activeTrackColor = BoardBrown,
                 inactiveTrackColor = gray(0.28f),
+                activeTickColor = Color.Transparent,
+                inactiveTickColor = Color.Transparent,
             ),
         )
     }

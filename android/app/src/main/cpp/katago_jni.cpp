@@ -86,7 +86,8 @@ Java_local_liams_go_beginner_ai_KataGoNative_chooseMove(
 ) {
   const jsize length = env->GetArrayLength(history);
   std::vector<jint> raw(static_cast<size_t>(length));
-  env->GetIntArrayRegion(history, 0, length, raw.data());
+  if(length > 0)
+    env->GetIntArrayRegion(history, 0, length, raw.data());
 
   std::vector<KataGoHistoryMove> moves;
   moves.reserve(raw.size() / kIntsPerMove);

@@ -24,6 +24,13 @@ class GameMemory(private val preferences: SharedPreferences) {
     /** The saved game, or null if there is none or it does not replay as a legal game. */
     fun load(size: Int): GoGame? {
         val moves = preferences.getString(MOVES, null) ?: return null
+        return replay(size, moves) ?: run {
+            clear()
+            null
+        }
+    }
+
+    private fun replay(size: Int, moves: String): GoGame? {
         val game = GoGame(size)
         for (text in moves.split(" ").filter(String::isNotEmpty)) {
             if (game.isOver) return null

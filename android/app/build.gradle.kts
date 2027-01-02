@@ -49,11 +49,14 @@ android {
     // Updates only install over a build signed with the same key, so releases need a fixed one.
     val releaseKeystore = providers.environmentVariable("ANDROID_KEYSTORE").orNull?.takeIf { it.isNotEmpty() }
     if (releaseKeystore != null) {
+        val releasePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").orNull
+            ?.takeIf { it.isNotEmpty() }
+            ?: error("ANDROID_KEYSTORE_PASSWORD must be set when ANDROID_KEYSTORE is set.")
         signingConfigs.create("release") {
-            storeFile = file(releaseKeystore)
-            storePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").orNull
+            storeFile = rootProject.file(releaseKeystore)
+            storePassword = releasePassword
             keyAlias = "go"
-            keyPassword = storePassword
+            keyPassword = releasePassword
         }
     }
 

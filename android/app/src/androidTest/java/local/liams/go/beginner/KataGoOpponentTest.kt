@@ -18,8 +18,6 @@ import org.junit.runner.RunWith
 /** Runs the real engine through the packaged models and JNI. */
 @RunWith(AndroidJUnit4::class)
 class KataGoOpponentTest {
-    private val runtime = KataGoRuntime(InstrumentationRegistry.getInstrumentation().targetContext)
-
     private fun rank(label: String) = HumanRank.parse(label)!!
 
     private val strengths = listOf(
@@ -49,4 +47,11 @@ class KataGoOpponentTest {
 
     @Test
     fun repliesOn19x19() = assertReplies(19, Point(3, 3), Point(15, 15), Point(15, 3))
+
+    private companion object {
+        // Shared across tests so each @Test does not leak another ~100 MB native engine instance.
+        val runtime by lazy {
+            KataGoRuntime(InstrumentationRegistry.getInstrumentation().targetContext)
+        }
+    }
 }

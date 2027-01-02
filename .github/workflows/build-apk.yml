@@ -41,9 +41,13 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            if [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
+              echo "::error::The ANDROID_KEYSTORE_PASSWORD secret is missing."
+              exit 1
+            fi
             export ANDROID_KEYSTORE="$RUNNER_TEMP/release.jks"
             trap 'rm -f "$ANDROID_KEYSTORE"' EXIT
-            base64 -d <<< "$ANDROID_KEYSTORE_BASE64" > "$ANDROID_KEYSTORE"
+            (umask 077 && tr -d '[:space:]' <<< "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE")
           elif [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             # Pull requests from forks can't read secrets.
             echo "::warning::No release key available, so this APK is signed with a temporary debug key."
@@ -64,7 +68,14 @@ jobs:
           APK="GoBeginner-${SHORT}.apk"
           mv android/app/build/outputs/apk/release/app-release.apk "$APK"
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$APK"
-          unzip -l "$APK" | grep -E 'libgobeginner\.so$|\.model$'
+          CONTENTS=$(unzip -Z1 "$APK")
+          for expected in \
+            lib/arm64-v8a/libgobeginner.so \
+            lib/x86_64/libgobeginner.so \
+            assets/kata1-b6c96-s175395328-d26788732.txt.gz.model \
+            assets/b18c384nbt-humanv0.bin.gz.model; do
+            grep -Fx "$expected" <<< "$CONTENTS"
+          done
           sha256sum "$APK"
           echo "short=$SHORT" >> "$GITHUB_OUTPUT"
 

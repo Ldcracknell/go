@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -83,7 +84,9 @@ private fun AIGame(session: GameSession, onLeave: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (!session.isViewingHistory && !session.game.isOver) StoneDot(session.game.toPlay)
+                    if (!session.isViewingHistory && !session.game.isOver && session.aiFailure == null) {
+                        StoneDot(session.game.toPlay)
+                    }
                     Text(session.status, Modifier.testTag("status"), style = Type.smallStrong)
                 }
                 CaptureCounter(Stone.BLACK, session.captures(Stone.BLACK))
@@ -230,7 +233,7 @@ private fun ArrowButton(
 @Composable
 private fun CaptureCounter(color: Stone, count: Int) {
     Row(
-        Modifier.semantics(mergeDescendants = true) { contentDescription = "${color.displayName} captures" },
+        Modifier.clearAndSetSemantics { contentDescription = "${color.displayName} captures $count" },
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

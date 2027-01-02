@@ -6,6 +6,7 @@ import local.liams.go.beginner.engine.PlayError
 import local.liams.go.beginner.engine.PlayResult
 import local.liams.go.beginner.engine.Point
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -59,6 +60,7 @@ class GameMemoryTest {
         for (moves in listOf("4,4 4,4", "9,0", "4", "4,x", "1,2,3", "pass pass 1,1", "resign pass")) {
             preferences.edit { putString("game.moves", moves) }
             assertNull(moves, memory.load(9))
+            assertFalse(moves, preferences.contains("game.moves"))
         }
     }
 }

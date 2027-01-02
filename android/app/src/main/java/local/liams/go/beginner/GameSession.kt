@@ -30,7 +30,8 @@ class GameSession(
     var game by mutableStateOf(game)
         private set
     private var aiThinking by mutableStateOf(false)
-    private var aiFailure by mutableStateOf<String?>(null)
+    var aiFailure by mutableStateOf<String?>(null)
+        private set
     private var viewedMoveIndex by mutableStateOf<Int?>(null)
 
     @Volatile
