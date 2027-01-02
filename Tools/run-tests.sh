@@ -14,7 +14,7 @@ while IFS= read -r src; do
   base="$(basename "$src" .cpp)"
   obj="$BUILD_DIR/obj/${base}.o"
   if [[ ! -f "$obj" || "$src" -nt "$obj" ]]; then
-    clang++ -std=gnu++17 -O3 -DNDEBUG=1 -DUSE_EIGEN_BACKEND=1 -DNO_GIT_REVISION=1 \
+    clang++ -std=gnu++17 -O3 -DNDEBUG=1 -DUSE_EIGEN_BACKEND=1 -DNO_GIT_REVISION=1 -DNO_LIBZIP=1 \
       -Wno-unknown-warning-option -Wno-deprecated-literal-operator -Wno-cast-align -Wno-shorten-64-to-32 \
       -I"$ROOT/ThirdParty/katago" \
       -I"$ROOT/ThirdParty/katago/external" \
